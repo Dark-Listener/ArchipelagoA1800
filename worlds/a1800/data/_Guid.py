@@ -35,7 +35,7 @@ RECIPE_GUIDS = {
     "Recipe: Enbesa Sunrise": (get_next_anno_guid_static(), 133877, 0, 0, False),
     "Recipe: Brioche Royale": (get_next_anno_guid_static(), 134908, 133377, 135045, False),
     "Recipe: Trifle Tower": (get_next_anno_guid_static(), 134243, 0, 0, False),
-    "Recipe: Lady Marmelade": (get_next_anno_guid_static(), 134244, 133379, 135043, False),
+    "Recipe: Lady Marmelade": (get_next_anno_guid_static(), 134244, 133379, 135043, True),
     "Recipe: Age of Exploration": (get_next_anno_guid_static(), 134981, 133380, 135046, False),
     "Recipe: Homard Lit de Terroir": (get_next_anno_guid_static(), 134985, 133381, 135047, False),
     "Recipe: Toasters": (get_next_anno_guid_static(), 135732, 0, 0, False),

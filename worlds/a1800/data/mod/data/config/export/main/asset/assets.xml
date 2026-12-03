@@ -1,7 +1,10 @@
 <ModOps>
+  <Include File="./clean_unlocks_unhides.include.xml" />
   <Include File="./convert_to_multiplayer.include.xml" />
   <Include File="./free_goods_and_ships.include.xml" />
   <Include File="./incidents.include.xml" />
+  <Include File="./items.include.xml" />
+  <Include File="./locations.include.xml" />
   <Include File="./meta_products.include.xml" />
   <Include File="./quests.include.xml" />
   <Include File="./triggers.include.xml" />
@@ -54,6 +57,13 @@
 			<DefaultLockedState>1</DefaultLockedState>
 			<DLCDependency>24961</DLCDependency>
 		</Locked>
+  </ModOp>
+  
+  <!-- Move empires of the skies items out of airship asset pools -->
+  <ModOp Type="add" GUID="2006" Path="/Values/Trigger/TriggerActions/Item/TriggerAction/Values/ActionUnlockAsset/UnlockAssets">
+    <Item>
+      <Asset>2273</Asset>
+    </Item>
   </ModOp>
 
   <!-- Lock later dam phases per default -->

@@ -380,3 +380,15 @@
 
 {% macro generate_feature_unlock(trigger, prefix="") %}
 {{ generate_asset_internal(trigger, True, prefix) }}{% endmacro %}
+
+{% macro generate_unlockable_asset(guid, name) %}
+<Asset>
+  <Template>UnlockableAsset</Template>
+  <Values>
+    <Standard>
+      <GUID>{{ guid }}</GUID>
+      <Name>{{ name }}</Name>
+    </Standard>
+    <Locked/>
+  </Values>
+</Asset>{% endmacro %}

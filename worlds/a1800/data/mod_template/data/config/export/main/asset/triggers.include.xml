@@ -1,14 +1,3 @@
-{% macro generate_unlockable_asset(guid, name) %}
-<Asset>
-  <Template>UnlockableAsset</Template>
-  <Values>
-    <Standard>
-      <GUID>{{ guid }}</GUID>
-      <Name>{{ name }}</Name>
-    </Standard>
-    <Locked/>
-  </Values>
-</Asset>{% endmacro %}
 <ModOps>
   <ModOp Type="add" GUID="1500004636" Path="Values/Trigger/ResetTrigger/Values/Trigger/TriggerActions">
     <Item>
@@ -24,43 +13,13 @@
     </Item>
   </ModOp>
 
-{% from 'triggers.util.xml' import generate_feature_unlock, generate_trigger, generate_trigger_condition with context %}
-
-  <!-- Removals don't have to care about DLCs, just remove everything -->
-{% for trigger_guid, (unhide_guids, unlock_guids) in lock_guids_by_trigger.items() %}
-{% if unhide_guids %}
-  <ModOp Type="remove" GUID="{{ trigger_guid }}" Path="/Values/Trigger/TriggerActions/Item/TriggerAction/Values/ActionUnlockAsset/UnhideAssets/Item[Asset='{{ unhide_guids[0] }}'{% for unhide_guid in unhide_guids[1:] %} or Asset='{{ unhide_guid }}'{% endfor %}]" />
-{% endif %}
-{% if unlock_guids %}
-  <ModOp Type="remove" GUID="{{ trigger_guid }}" Path="/Values/Trigger/TriggerActions/Item/TriggerAction/Values/ActionUnlockAsset/UnlockAssets/Item[Asset='{{ unlock_guids[0] }}'{% for unlock_guid in unlock_guids[1:] %} or Asset='{{ unlock_guid }}'{% endfor %}]" />
-{% endif %}
-{% endfor %}
-
-  <!-- Remove palace ministry unhide at 1 investor -->
-  <ModOp Type="remove" GUID="130295" Path="/Values/Trigger/TriggerActions/Item/TriggerAction/Values/ActionUnlockAsset/UnhideAssets/Item[Asset='269602']" />
-
-  <!-- Add all unlockable assets -->
+{% from 'jinja.utils.xml' import generate_feature_unlock, generate_trigger, generate_trigger_condition, generate_unlockable_asset with context %}
+  <!-- Add unlockable assets -->
   <ModOp Type="addNextSibling" GUID="105568">
 {% for name, guid in settled_unlocks.items() %}
 {{  generate_unlockable_asset(guid, name) | indent(4, true) }}
 {% endfor %}
-{% for location in locations %}
-{% if location.data.guid %}
-{{  generate_unlockable_asset(location.data.guid, "Unlock: " + location.name) | indent(4, true) }}
-{% endif %}
-{% endfor %}
 {{  generate_unlockable_asset(victory_trigger.actions[0].unlock_guids[0], "Victory Condition") | indent(4, true) }}
-  </ModOp>
-
-  <!-- Add all item feature unlocks -->
-  <ModOp Type="addNextSibling" GUID="140540">
-{%  for feature_unlock in item_feature_unlocks %}
-{%  if feature_unlock.actions[0].unlock_guids %}
-{{  generate_feature_unlock(feature_unlock) | indent(4, true) }}
-{%  else %}
-{{  generate_unlockable_asset(feature_unlock.guid, feature_unlock.condition.ap_location_name) | indent(4, true) }}
-{%  endif %}
-{%  endfor %}
   </ModOp>
 
   <!-- Make expedition unlocks dependent on custom unlocks -->
@@ -136,13 +95,6 @@
   </ModOp>
 {% endif%}
 {% endfor %}
-
-  <!-- Move empires of the skies items out of airship asset pools -->
-  <ModOp Type="add" GUID="2006" Path="/Values/Trigger/TriggerActions/Item/TriggerAction/Values/ActionUnlockAsset/UnlockAssets">
-    <Item>
-      <Asset>2273</Asset>
-    </Item>
-  </ModOp>
 
   <!-- Add all triggers -->
   <ModOp Type="addNextSibling" GUID="130248">

@@ -178,9 +178,13 @@ def generate_mod(world: "A1800World", output_directory: str):
     data_py_template = template_env.get_template("data/archipelago/scripts/data.py")
     data_lua_template = template_env.get_template("data/archipelago/scripts/data.lua")
     on_game_loaded_template = template_env.get_template("data/archipelago/scripts/on_game_loaded.py")
+    clean_unlocks_unhides_template = template_env.get_template(
+        "data/config/export/main/asset/clean_unlocks_unhides.include.xml")
     free_goods_and_ships_template = template_env.get_template(
         "data/config/export/main/asset/free_goods_and_ships.include.xml")
     incidents_template = template_env.get_template("data/config/export/main/asset/incidents.include.xml")
+    items_template = template_env.get_template("data/config/export/main/asset/items.include.xml")
+    locations_template = template_env.get_template("data/config/export/main/asset/locations.include.xml")
     meta_products_template = template_env.get_template("data/config/export/main/asset/meta_products.include.xml")
     quests_template = template_env.get_template("data/config/export/main/asset/quests.include.xml")
     triggers_template = template_env.get_template("data/config/export/main/asset/triggers.include.xml")
@@ -549,8 +553,11 @@ def generate_mod(world: "A1800World", output_directory: str):
         _get_writing_task(on_game_loaded_template, anno_mod_data),
         _get_writing_task(data_py_template, raw_data),
         _get_writing_task(data_lua_template, raw_data),
+        _get_writing_task(clean_unlocks_unhides_template, template_data),
         _get_writing_task(free_goods_and_ships_template, template_data),
         _get_writing_task(incidents_template, template_data),
+        _get_writing_task(items_template, template_data),
+        _get_writing_task(locations_template, template_data),
         _get_writing_task(meta_products_template, template_data),
         _get_writing_task(quests_template, template_data),
         _get_writing_task(triggers_template, template_data),

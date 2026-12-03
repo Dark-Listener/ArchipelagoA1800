@@ -1,0 +1,11 @@
+<ModOps>
+{% from 'jinja.utils.xml' import generate_unlockable_asset with context %}
+  <!-- Add all location flags -->
+  <ModOp Type="addNextSibling" GUID="105568">
+{% for location in locations %}
+{% if location.data.guid %}
+{{  generate_unlockable_asset(location.data.guid, "Unlock: " + location.name) | indent(4, true) }}
+{% endif %}
+{% endfor %}
+  </ModOp>
+</ModOps>

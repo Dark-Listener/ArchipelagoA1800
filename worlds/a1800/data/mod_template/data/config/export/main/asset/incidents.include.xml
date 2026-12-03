@@ -1,5 +1,5 @@
 <ModOps>
-{% from 'triggers.util.xml' import generate_sub_triggers, generate_trigger_condition with context %}
+{% from 'jinja.utils.xml' import generate_sub_triggers, generate_trigger_condition with context %}
   <ModOp Type="addNextSibling" GUID="141671">
     <Asset>
       <Template>FeatureUnlock</Template>

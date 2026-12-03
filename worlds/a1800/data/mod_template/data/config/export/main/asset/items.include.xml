@@ -1,0 +1,13 @@
+<ModOps>
+{% from 'jinja.utils.xml' import generate_feature_unlock, generate_unlockable_asset with context %}
+  <!-- Add all item (feature) unlocks -->
+  <ModOp Type="addNextSibling" GUID="140540">
+{%  for feature_unlock in item_feature_unlocks %}
+{%  if feature_unlock.actions[0].unlock_guids %}
+{{  generate_feature_unlock(feature_unlock) | indent(4, true) }}
+{%  else %}
+{{  generate_unlockable_asset(feature_unlock.guid, feature_unlock.condition.ap_location_name) | indent(4, true) }}
+{%  endif %}
+{%  endfor %}
+  </ModOp>
+</ModOps>

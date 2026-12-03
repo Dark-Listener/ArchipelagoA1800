@@ -44,9 +44,6 @@
 {% for name, guid in settled_unlocks.items() %}
 {{  generate_unlockable_asset(guid, name) | indent(4, true) }}
 {% endfor %}
-{% for name, guid in expedition_unlocks.items() %}
-{{  generate_unlockable_asset(guid, name) | indent(4, true) }}
-{% endfor %}
 {% for location in locations %}
 {% if location.data.guid %}
 {{  generate_unlockable_asset(location.data.guid, "Unlock: " + location.name) | indent(4, true) }}
@@ -58,26 +55,30 @@
   <!-- Add all item feature unlocks -->
   <ModOp Type="addNextSibling" GUID="140540">
 {%  for feature_unlock in item_feature_unlocks %}
+{%  if feature_unlock.actions[0].unlock_guids %}
 {{  generate_feature_unlock(feature_unlock) | indent(4, true) }}
+{%  else %}
+{{  generate_unlockable_asset(feature_unlock.guid, feature_unlock.condition.ap_location_name) | indent(4, true) }}
+{%  endif %}
 {%  endfor %}
   </ModOp>
 
   <!-- Make expedition unlocks dependent on custom unlocks -->
   <ModOp Type="replace" GUID="140885" Path="/Values/Trigger/TriggerCondition">
-{{( generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["Expedition: New World"])) | indent(4, true)).rstrip() }}
+{{( generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["New World"])) | indent(4, true)).rstrip() }}
   </ModOp>
   <ModOp Type="replace" GUID="113818" Path="/Values/Trigger/TriggerCondition">
-{{( generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["Expedition: Cape Trelawney"])) | indent(4, true)).rstrip() }}
+{{( generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["Cape Trelawney"])) | indent(4, true)).rstrip() }}
   </ModOp>
   <ModOp Type="remove" GUID="113818" Path="Values/Trigger/SubTriggers/Item[SubTrigger/Values/Trigger/TriggerCondition/Template='ConditionTimer']" />
   <ModOp Type="replace" GUID="114115" Path="/Values/Trigger/SubTriggers/Item/SubTrigger/Values/Trigger">
     <Trigger>
-{{(   generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["Expedition: The Arctic"])) | indent(6, true)).rstrip() }}
+{{(   generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["The Arctic"])) | indent(6, true)).rstrip() }}
     </Trigger>
   </ModOp>
   <ModOp Type="replace" GUID="119863" Path="/Values/Trigger/SubTriggers/Item/SubTrigger/Values/Trigger">
     <Trigger>
-{{(   generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["Expedition: Enbesa"])) | indent(6, true)).rstrip() }}
+{{(   generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["Enbesa"])) | indent(6, true)).rstrip() }}
     </Trigger>
   </ModOp>
 

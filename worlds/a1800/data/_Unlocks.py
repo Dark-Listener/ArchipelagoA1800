@@ -260,7 +260,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     # Unlock
-    A1800Unlock("Expedition: New World", DLC.VANILLA, ALL_REGIONS, Session.NW.expedition_unlock_guid, [],
+    A1800Unlock("Expedition: New World", DLC.VANILLA, ALL_REGIONS, [], [],
                 TriggerCondition.POPULATION("Artisans", Region.OW, 1)),
 
     # Building
@@ -1115,7 +1115,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     ### SUNKEN_TREASURES                                                                                         ###
     ################################################################################################################
     # Unlock
-    A1800Unlock("Expedition: Cape Trelawney", DLC.SUNKEN_TREASURES, ALL_REGIONS, Session.CT.expedition_unlock_guid, [],
+    A1800Unlock("Expedition: Cape Trelawney", DLC.SUNKEN_TREASURES, ALL_REGIONS, [], [],
                 TriggerCondition.POPULATION("Artisans", Region.OW, 700), is_useful=True),
 
     ################################################################################################################
@@ -1155,7 +1155,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     # Unlock
-    A1800Unlock("Expedition: The Arctic", DLC.THE_PASSAGE, ALL_REGIONS, Session.AR.expedition_unlock_guid, [],
+    A1800Unlock("Expedition: The Arctic", DLC.THE_PASSAGE, ALL_REGIONS, [], [],
                 TriggerCondition.POPULATION("Engineers", Region.OW, 1)),
 
     # Building
@@ -1460,7 +1460,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     # Unlock
-    A1800Unlock("Expedition: Enbesa", DLC.LAND_OF_LIONS, ALL_REGIONS, Session.EN.expedition_unlock_guid, [],
+    A1800Unlock("Expedition: Enbesa", DLC.LAND_OF_LIONS, ALL_REGIONS, [], [],
                 TriggerCondition.POPULATION("Artisans", Region.OW, 100), output="Expedition: Enbesa"),
 
     # Building

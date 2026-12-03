@@ -333,10 +333,8 @@ def generate_mod(world: "A1800World", output_directory: str):
     }
 
     expedition_unlocks = {
-        "Expedition: New World": Session.NW.expedition_unlock_guid,
-        "Expedition: Cape Trelawney": Session.CT.expedition_unlock_guid,
-        "Expedition: The Arctic": Session.AR.expedition_unlock_guid,
-        "Expedition: Enbesa": Session.EN.expedition_unlock_guid,
+        expedition: next(world.A1800_DATA.find_unlocks("Expedition: " + expedition)).ap_item_guid
+        for expedition in ["New World", "Cape Trelawney", "The Arctic", "Enbesa"]
     }
 
     victory_quest = _Quest(
@@ -424,12 +422,12 @@ def generate_mod(world: "A1800World", output_directory: str):
 
     def _get_item_notification_trigger(ap_code: int) -> Optional[Trigger]:
         unlock = next((unlock for unlock in world.A1800_DATA.get_unlocks() if unlock.ap_code == ap_code), None)
-        if not unlock or (world.A1800_DATA.get_parsed_options().enable_progressive_unlocks and unlock.progressive_ap_code and unlock.progressive_ap_item_name):
+        if not unlock or not unlock.ap_item_guid or (world.A1800_DATA.get_parsed_options().enable_progressive_unlocks and unlock.progressive_ap_code and unlock.progressive_ap_item_name):
             return None
 
         return Trigger(
             world.A1800_DATA.get_next_anno_guid(),
-            TriggerCondition.UNLOCK(unlock.name, unlock.region, guid=unlock.unlock_guids[0]),
+            TriggerCondition.UNLOCK(unlock.name, unlock.region, guid=unlock.ap_item_guid),
             TriggerAction.SIDE_NOTIFICATION(
                 world.A1800_DATA.get_next_anno_guid(),
                 f"[AssetData({received_guid}) Text] <b>{unlock.ap_item_name}</b>"

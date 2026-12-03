@@ -98,7 +98,7 @@ class A1800Data:
     def get_event_locations(self) -> Sequence[A1800EventLocation]:
         return self._event_locations.get_event_locations()
 
-    def get_hacienda_quarter_unlocks(self) -> dict[str, tuple[int, int, str, int]]:
+    def get_hacienda_quarter_unlocks(self) -> dict[str, int]:
         return HACIENDA_QUARTER_GUIDS
 
     def get_location_requirements(self) -> Mapping[str, set[A1800Requirement]]:
@@ -165,6 +165,7 @@ __all__ = [
     "ITEM_NAME_TO_AP_CODE",
     "LOCATION_NAME_GROUPS",
     "LOCATION_NAME_TO_AP_CODE",
+    "NO_REGION",
     "ParsedOptions",
     "Region",
     "RequirementType",

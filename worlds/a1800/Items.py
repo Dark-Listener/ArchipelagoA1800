@@ -14,6 +14,7 @@ class A1800ItemData:
     name: str
     ICification: IC
     dlc: set[DLC]
+    guid: Optional[int] = None
     unlock_guids: list[int] = field(default_factory=lambda: [])
     hints: list[tuple[str, Region]] = field(default_factory=lambda: [])
     ap_code: Optional[int] = None
@@ -46,6 +47,7 @@ def _to_item_data(world: "A1800World", obj: A1800EventItem | A1800Unlock) -> Opt
             obj.progressive_ap_item_name if is_progressive else obj.ap_item_name,
             IC.progression if obj.is_progression else (IC.useful if obj.is_useful else IC.filler),
             obj.dlc,
+            obj.ap_item_guid,
             obj.unlock_guids,
             obj.hints,
             obj.progressive_ap_code if is_progressive else obj.ap_code,
@@ -89,13 +91,13 @@ class Items:
 
     def __init__(self, world: "A1800World") -> None:
         all_unlock_item_data = [item_data for item in world.A1800_DATA.get_unlock_locations()
-                                for item_data in [_to_item_data(world, item)] if item_data]
+                                if (item_data := _to_item_data(world, item))]
         self._unlock_item_data_list = [
             item_data for item_data in all_unlock_item_data if not item_data.is_starting_item]
         self.start_item_data_list = [item_data for item_data in all_unlock_item_data if item_data.is_starting_item]
 
         self._event_item_data_list = [item_data for item in world.A1800_DATA.get_event_items()
-                                      for item_data in [_to_item_data(world, item)] if item_data]
+                                      if (item_data := _to_item_data(world, item))]
         self.start_item_data_list += [item_data for item_data in self._event_item_data_list if item_data.is_starting_item]
 
         self._item_data_list = [

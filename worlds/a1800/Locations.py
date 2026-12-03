@@ -39,7 +39,7 @@ class Locations:
             A1800LocationData(
                 location.ap_location_name,
                 location.ap_region or location.condition.region,
-                world.A1800_DATA.get_next_anno_guid(),
+                location.ap_location_guid,
                 location.condition,
                 location.ap_code,
                 False

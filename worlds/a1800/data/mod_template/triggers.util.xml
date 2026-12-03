@@ -83,6 +83,14 @@
     <ConditionAlwaysTrue />
   </Values>
 </TriggerCondition>
+{% elif trigger_condition.type_ == TriggerConditionType.FALSE %}
+<TriggerCondition>
+  <Template>ConditionAlwaysFalse</Template>
+  <Values>
+    <Condition/>
+    <ConditionAlwaysFalse/>
+  </Values>
+</TriggerCondition>
 {% elif trigger_condition.type_ == TriggerConditionType.ALL %}
 <TriggerCondition>
   <IsBaseAutoCreateAsset>1</IsBaseAutoCreateAsset>
@@ -329,14 +337,21 @@
 {% endif %}
 {% endmacro %}
 
-{% macro generate_trigger_asset(trigger, prefix="") %}
+{% macro generate_asset_internal(trigger, is_feature_unlock=False, prefix="") %}
 <Asset>
+{% if is_feature_unlock %}
+  <Template>FeatureUnlock</Template>
+{% else %}
   <Template>Trigger</Template>
+{% endif %}
   <Values>
     <Standard>
       <GUID>{{ trigger.guid }}</GUID>
       <Name>{{ prefix + trigger.condition.ap_location_name }}</Name>
     </Standard>
+{%  if is_feature_unlock %}
+    <Locked/>
+{%  endif %}
     <Trigger>
 {{(   generate_trigger_condition(trigger.condition) | indent(6, true)).rstrip(" ") -}}
 {{(   generate_trigger_actions(trigger.actions)     | indent(6, true)).rstrip(" ") -}}
@@ -352,7 +367,16 @@
 {%    if not trigger.auto_register %}
       <AutoRegisterTrigger>0</AutoRegisterTrigger>
 {%    endif %}
+{%    if is_feature_unlock and not trigger.auto_self_unlock %}
+      <AutoSelfUnlock>0</AutoSelfUnlock>
+{%    endif %}
       <UsedBySecondParties>0</UsedBySecondParties>
     </TriggerSetup>
   </Values>
 </Asset>{% endmacro %}
+
+{% macro generate_trigger(trigger, prefix="") %}
+{{ generate_asset_internal(trigger, False, prefix) }}{% endmacro %}
+
+{% macro generate_feature_unlock(trigger, prefix="") %}
+{{ generate_asset_internal(trigger, True, prefix) }}{% endmacro %}

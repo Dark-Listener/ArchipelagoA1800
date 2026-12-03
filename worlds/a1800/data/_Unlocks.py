@@ -3,7 +3,7 @@ from copy import deepcopy
 from typing import ClassVar, Iterator, Optional, TYPE_CHECKING
 
 from ._Enums import ALL_REGIONS, DLC, NO_REGION, Region, Session, TriggerConditionType, UnlockType
-from ._Guid import HACIENDA_QUARTER_GUIDS, RECIPE_GUIDS
+from ._Guid import get_next_anno_guid_static, RECIPE_GUIDS
 from ._ParsedOptions import ParsedOptions
 from ._TriggerCondition import TriggerCondition
 
@@ -76,6 +76,8 @@ class A1800Unlock:
     progressive_group: str = ""
     progressive_tier: int = 0
     hints: list[tuple[str, Region]]
+    ap_location_guid: Optional[int] = None
+    ap_item_guid: Optional[int] = None
     ap_code: Optional[int] = None
     ap_item_name: str = ""
     ap_location_name: str = ""
@@ -145,6 +147,8 @@ class A1800Unlock:
             progressive_tier), f"Unlock {self.name} only has one of progressive group and tier"
 
         if not UnlockType.META in self.type_:
+            self.ap_location_guid = get_next_anno_guid_static()
+            self.ap_item_guid = get_next_anno_guid_static()
             self.ap_code = A1800Unlock.__item_id
             A1800Unlock.__item_id += 1
 
@@ -2548,8 +2552,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 "Timber", {"Jornaleros", "Hacienda"}, {"Grain", "Corn"}, "Beer"),
 
     # Building, Factory, Residence
-    A1800Unlock("Hacienda Jornalero Quarters", DLC.SEEDS_OF_CHANGE, Region.NW,
-                HACIENDA_QUARTER_GUIDS["Hacienda Jornalero Quarters"][0], [(25055, [], 25059), (24792, [], 16199)],
+    A1800Unlock("Hacienda Jornalero Quarters", DLC.SEEDS_OF_CHANGE, Region.NW, 24792, [(25055, [], 25059), (24792, [], 16199)],
                 TriggerCondition.POPULATION("Obreros", Region.NW, 1),
                 "Timber", set(), {"Hacienda", "Jornaleros"}, "Jornaleros",
                 consumption={"Hacienda", "Fried Plantains", "Ponchos",
@@ -2559,8 +2562,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                            "Regional Mail", "Overseas Mail", "Soccer Balls", "Beach", "Cinema"},
                 progressive_group="Hacienda Quarters", progressive_tier=1),
 
-    A1800Unlock("Hacienda Obrera Quarters", DLC.SEEDS_OF_CHANGE, Region.NW,
-                HACIENDA_QUARTER_GUIDS["Hacienda Obrera Quarters"][0], [(25055, [], 25059), (24793, [], 16199)],
+    A1800Unlock("Hacienda Obrera Quarters", DLC.SEEDS_OF_CHANGE, Region.NW, 24793, [(25055, [], 25059), (24793, [], 16199)],
                 TriggerCondition.POPULATION("Obreros", Region.NW, 1),
                 "Timber", set(), {"Hacienda", "Obreros"}, "Obreros",
                 consumption={"Hacienda", "Fried Plantains", "Ponchos", "Tortillas", "Hot Sauce", "Atole", "Coffee", "Bombins",
@@ -3149,8 +3151,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
 
     ### Needs Seeds of Change ###
     # Building, Factory, Residence
-    A1800Unlock("Hacienda Artista Quarters", DLC.SEEDS_OF_CHANGE | DLC.NEW_WORLD_RISING, Region.NW,
-                HACIENDA_QUARTER_GUIDS["Hacienda Artista Quarters"][0], (6086, [], 7360),
+    A1800Unlock("Hacienda Artista Quarters", DLC.SEEDS_OF_CHANGE | DLC.NEW_WORLD_RISING, Region.NW, 6086, (6086, [], 7360),
                 TriggerCondition.POPULATION("Artistas", Region.NW, 1),
                 {"Timber", "Bricks"}, set(), {"Artistas", "Medium-Volume Trade",
                                               ("Medium-Volume Trade", Region.OW)}, "Artistas",

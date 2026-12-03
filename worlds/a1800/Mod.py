@@ -1,5 +1,4 @@
 from collections.abc import Callable, Iterable
-from copy import deepcopy
 from dataclasses import dataclass
 from itertools import groupby
 from os import walk
@@ -13,7 +12,7 @@ from BaseClasses import Location
 from Utils import __version__, get_text_after
 from worlds.Files import APPlayerContainer
 
-from .data import DLC, ParsedOptions, Region, Session, Trigger, TriggerAction, TriggerActionType, TriggerCondition, TriggerConditionType
+from .data import A1800Unlock, DLC, NO_REGION, ParsedOptions, Region, Session, Trigger, TriggerAction, TriggerActionType, TriggerCondition, TriggerConditionType
 from .Items import A1800Item
 from .Locations import A1800Location
 
@@ -220,9 +219,10 @@ def generate_mod(world: "A1800World", output_directory: str):
         f"int_receive_{ap_code}": world.A1800_DATA.get_next_anno_guid() for _, (ap_code, _) in world.A1800_DATA.get_progressive_groups().items()
     }
 
-    def _get_location_notification_trigger(groups: tuple[tuple[Any, ...], Iterable[A1800Location]]) -> Trigger:
+    def _get_location_trigger(groups: tuple[tuple[Any, ...], Iterable[A1800Location]]) -> Trigger:
         locations = list(groups[1])
         condition = locations[0].data.condition or TriggerCondition.FALSE()
+
         text = f"<b>{condition.ap_location_name}</b>:<br/>"
         for location in locations:
             if location.item:
@@ -231,67 +231,71 @@ def generate_mod(world: "A1800World", output_directory: str):
                 else:
                     text += f"- {multiworld.get_player_name(location.item.player)}'s <b>{location.item.name}</b><br/>"
         text = f"[AssetData({items_found_guid}) Text] " + text[:-5].translate(STR_SANITY)
+        actions = [TriggerAction.UNLOCK([])]
+        for location in locations:
+            if location.data.guid:
+                actions[0].unlock_guids.append(location.data.guid)
+            if a1800_item := _get_local_item(location, player):
+                if not a1800_item.data.is_progressive:
+                    if a1800_item.data.guid:
+                        actions[0].unlock_guids.append(a1800_item.data.guid)
+                else:
+                    actions.append(TriggerAction.ADD_RESOURCE(meta_products_by_name[f"int_local_{a1800_item.code}"]))
+        actions.append(TriggerAction.SIDE_NOTIFICATION(world.A1800_DATA.get_next_anno_guid(), text))
+
         return Trigger(
+            world.A1800_DATA.get_next_anno_guid(),
             condition,
-            TriggerAction.SIDE_NOTIFICATION(world.A1800_DATA.get_next_anno_guid(), text),
-            guid=world.A1800_DATA.get_next_anno_guid()
+            actions
         )
 
-    def _get_unlock_trigger(location: A1800Location) -> Trigger:
-        condition = deepcopy(location.data.condition) or TriggerCondition.FALSE()
-        actions = [TriggerAction.UNLOCK([location.data.guid or 0])]
-
-        if a1800_item := _get_local_item(location, player):
-            if not a1800_item.data.is_progressive:
-                actions[0].unlock_guids += a1800_item.data.unlock_guids
-            else:
-                actions.append(TriggerAction.ADD_RESOURCE(meta_products_by_name[f"int_local_{a1800_item.code}"]))
-
-        return Trigger(condition, actions)
-
-    def _get_unlock_triggers(groups: tuple[tuple[Any, ...], Iterable[A1800Location]]) -> list[Trigger]:
-        return [_get_unlock_trigger(location) for location in groups[1]]
-
-    location_notification_triggers = list(map(_get_location_notification_trigger, groupby(
+    location_triggers = list(map(_get_location_trigger, groupby(
         sorted(locations, key=_get_trigger_key), key=_get_trigger_key)))
-
-    for location in locations:
-        if (a1800_item := _get_local_item(location, player)) and location.data.condition:
-            location.data.condition = _get_condition_with_dlc(location.data.condition, a1800_item.data.dlc)
-
-    triggers_grouped_by_condition_and_dlc = list(map(_get_unlock_triggers, groupby(
-        sorted(locations, key=_get_trigger_key), key=_get_trigger_key)))
-
-    location_triggers = [Trigger.from_list([trigger for trigger in triggers], guid=world.A1800_DATA.get_next_anno_guid())
-                         for triggers in triggers_grouped_by_condition_and_dlc]
-
-    hacienda_quarter_triggers: list[Trigger] = []
-    for name, (unlock_guid, residence_guid, residence_name, quarters_guid) in world.A1800_DATA.get_hacienda_quarter_unlocks().items():
-        condition = TriggerCondition.UNLOCK(name, Region.NW, guid=unlock_guid)
-        if not world.A1800_DATA.get_parsed_options().allow_hacienda_residences_upon_unlock:
-            condition = TriggerCondition.ALL(condition, TriggerCondition.COUNTER(
-                residence_name, Region.NW, 1, guid=residence_guid))
-        condition.post_init()
-        hacienda_quarter_triggers.append(Trigger(condition, TriggerAction.UNLOCK(
-            [quarters_guid]), guid=world.A1800_DATA.get_next_anno_guid()))
 
     progressive_triggers_by_name = {
         name: [Trigger(
+            world.A1800_DATA.get_next_anno_guid(),
             TriggerCondition.COUNTER_GOOD_IN_STOCK(
                 meta_products_by_name[f"int_local_{ap_code}"],
                 i + 1,
                 ap_location_name=f"{name}, Tier {i + 1}"),
             [
-                TriggerAction.UNLOCK(unlocks[i].unlock_guids),
+                TriggerAction.UNLOCK([unlocks[i].ap_item_guid or 0]),
                 TriggerAction.SIDE_NOTIFICATION(
                     world.A1800_DATA.get_next_anno_guid(),
                     f"[AssetData({received_guid}) Text] <b>{name} #{i + 1}<br/>= {unlocks[i].ap_item_name}</b>"
                 ),
-            ],
-            guid=world.A1800_DATA.get_next_anno_guid()
+            ]
         ) for i in range(len(unlocks))]
         for name, (ap_code, unlocks) in world.A1800_DATA.get_progressive_groups().items()
     }
+
+    def _get_item_feature_unlock(unlock: A1800Unlock) -> Trigger:
+        assert (unlock.ap_item_guid)
+
+        condition = _get_condition_with_dlc(
+            TriggerCondition.UNLOCK("", NO_REGION, guid=unlock.ap_item_guid), unlock.dlc
+        )
+        if unlock.name in world.A1800_DATA.get_hacienda_quarter_unlocks():
+            if not world.A1800_DATA.get_parsed_options().allow_hacienda_residences_upon_unlock:
+                if condition.type_ == TriggerConditionType.ALL:
+                    condition.conditions.append(TriggerCondition.COUNTER(
+                        "", NO_REGION, 1, guid=world.A1800_DATA.get_hacienda_quarter_unlocks()[unlock.name]))
+                else:
+                    condition = TriggerCondition.ALL(condition, TriggerCondition.COUNTER(
+                        "", NO_REGION, 1, guid=world.A1800_DATA.get_hacienda_quarter_unlocks()[unlock.name]))
+        condition.ap_location_name = f"Unlock: {unlock.ap_item_name}"
+        condition.ap_location_name_generated = False
+        return Trigger(
+            unlock.ap_item_guid,
+            condition,
+            TriggerAction.UNLOCK(unlock.unlock_guids),
+            auto_self_unlock=False
+        )
+
+    item_feature_unlocks = [
+        _get_item_feature_unlock(unlock) for unlock in world.A1800_DATA.get_unlocks() if unlock.ap_item_guid
+    ]
 
     settled_unlocks = {
         "Settled: Old World": world.A1800_DATA.get_next_anno_guid(),
@@ -309,12 +313,12 @@ def generate_mod(world: "A1800World", output_directory: str):
 
     settled_triggers = [
         Trigger(
+            world.A1800_DATA.get_next_anno_guid(),
             TriggerCondition.ANY(
                 *[TriggerCondition.COUNTER("", region.region, 1, guid=guid) for guid in region.trading_post_guids],
                 ap_location_name=f"Settle {region.region.name}"
             ),
-            TriggerAction.UNLOCK([settled_guid]),
-            guid=world.A1800_DATA.get_next_anno_guid()
+            TriggerAction.UNLOCK([settled_guid])
         )
         for region, settled_guid in zip(world.A1800_DATA.get_regions(), settled_unlocks.values())
     ]
@@ -355,39 +359,39 @@ def generate_mod(world: "A1800World", output_directory: str):
 
     victory_guid = world.A1800_DATA.get_next_anno_guid()
     victory_trigger = Trigger(
+        world.A1800_DATA.get_next_anno_guid(),
         TriggerCondition.QUEST_COMPLETE(
             world.A1800_DATA.get_victory_condition().ap_location_name, victory_quest.guid, set()),
-        [TriggerAction.UNLOCK([victory_guid])],
-        guid=world.A1800_DATA.get_next_anno_guid()
+        [TriggerAction.UNLOCK([victory_guid])]
     )
 
     release_trigger = Trigger(
+        world.A1800_DATA.get_next_anno_guid(),
         _get_condition_with_dlc(TriggerCondition.UNLOCK("", Region(0), guid=victory_guid),
                                 {world.A1800_DATA.get_parsed_options().enabled_dlcs}),
-        TriggerAction.UNLOCK([unlock_guid for unlock in world.A1800_DATA.get_unlocks()
-                             for unlock_guid in unlock.unlock_guids]),
-        guid=world.A1800_DATA.get_next_anno_guid()
+        TriggerAction.UNLOCK([unlock.ap_item_guid for unlock in world.A1800_DATA.get_unlocks()
+                             if unlock.ap_item_guid])
     )
     release_trigger.condition.ap_location_name = "Release Trigger"
 
     start_trigger = Trigger(
+        world.A1800_DATA.get_next_anno_guid(),
         TriggerCondition.TRUE(ap_location_name="Game Start"),
         [
-            TriggerAction.UNLOCK(list(set([guid for item in multiworld.precollected_items[player]
-                                 if isinstance(item, A1800Item) for guid in item.data.unlock_guids])))
+            TriggerAction.UNLOCK(list(set([item.data.guid for item in multiworld.precollected_items[player]
+                                 if isinstance(item, A1800Item) and item.data.guid and not item.data.is_progressive])))
         ] + [
             TriggerAction.ADD_RESOURCE(meta_products_by_name[f"int_local_{item.code}"]) for item in multiworld.precollected_items[player] if isinstance(item, A1800Item) and item.data.is_progressive
-        ],
-        guid=world.A1800_DATA.get_next_anno_guid()
+        ]
     )
 
     palace_ministry_unhide_trigger = Trigger(
+        world.A1800_DATA.get_next_anno_guid(),
         TriggerCondition.ALL(TriggerCondition.UNLOCK(
             "Palace", Region.OW, guid=249947),
             TriggerCondition.ACTIVE_DLC(DLC.SEAT_OF_POWER)
         ),
-        TriggerAction.UNLOCK([], [269602]),
-        guid=world.A1800_DATA.get_next_anno_guid()
+        TriggerAction.UNLOCK([], [269602])
     )
 
     def get_hints(hints: list[tuple[str, Region]], player: int) -> list[tuple[tuple[int, int], int]]:
@@ -435,28 +439,27 @@ def generate_mod(world: "A1800World", output_directory: str):
     ], player))
 
     guids_by_ap_code = {
-        unlock.ap_code: (list(unlock.unlock_guids), 0) for unlock in world.A1800_DATA.get_unlocks() if unlock.ap_code
+        unlock.ap_code: unlock.ap_item_guid for unlock in world.A1800_DATA.get_unlocks() if unlock.ap_code and unlock.ap_item_guid
     } | {
-        a1800_item.code: (a1800_item.data.unlock_guids, location.data.guid) for location in locations
-        if location.data.guid and (a1800_item := _get_local_item(location, player)) and a1800_item.code
+        a1800_item.code: a1800_item.data.guid for location in locations
+        if location.data.guid and (a1800_item := _get_local_item(location, player)) and a1800_item.code and a1800_item.data.guid
     } | {
-        ap_code: (list[int](), 0)
-        for _, (ap_code, _) in world.A1800_DATA.get_progressive_groups().items()
+        ap_code: 0 for _, (ap_code, _) in world.A1800_DATA.get_progressive_groups().items()
     }
 
     def _get_item_notification_trigger(ap_code: int) -> Optional[Trigger]:
         unlock = next((unlock for unlock in world.A1800_DATA.get_unlocks() if unlock.ap_code == ap_code), None)
-        if not unlock or (world.A1800_DATA.get_parsed_options().enable_progressive_unlocks and unlock.progressive_ap_code):
+        if not unlock or (world.A1800_DATA.get_parsed_options().enable_progressive_unlocks and unlock.progressive_ap_code and unlock.progressive_ap_item_name):
             return None
 
         return Trigger(
+            world.A1800_DATA.get_next_anno_guid(),
             TriggerCondition.UNLOCK(unlock.name, unlock.region, guid=unlock.unlock_guids[0]),
             TriggerAction.SIDE_NOTIFICATION(
                 world.A1800_DATA.get_next_anno_guid(),
                 f"[AssetData({received_guid}) Text] <b>{unlock.ap_item_name}</b>"
             ),
-            auto_register=False,
-            guid=world.A1800_DATA.get_next_anno_guid()
+            auto_register=False
         )
 
     item_notification_triggers_by_ap_code = {
@@ -491,11 +494,10 @@ def generate_mod(world: "A1800World", output_directory: str):
         "lock_guids_by_trigger": {k: v for k, v in sorted(lock_guids_by_trigger.items(), key=lambda item: item[0])},
         "locations": locations,
         "location_triggers": location_triggers,
-        "location_notification_triggers": location_notification_triggers,
         "item_notification_triggers_by_ap_code": item_notification_triggers_by_ap_code,
         "meta_products_by_name": meta_products_by_name,
         "progressive_triggers_by_name": progressive_triggers_by_name,
-        "hacienda_quarter_triggers": hacienda_quarter_triggers,
+        "item_feature_unlocks": item_feature_unlocks,
         "settled_triggers": settled_triggers,
         "start_trigger": start_trigger,
         "palace_ministry_unhide_trigger": palace_ministry_unhide_trigger,
@@ -506,7 +508,6 @@ def generate_mod(world: "A1800World", output_directory: str):
         "settled_unlocks": settled_unlocks,
         "incident_feature_guids": incident_feature_guids,
         "expedition_unlocks": expedition_unlocks,
-        "hacienda_quarter_unlocks": world.A1800_DATA.get_hacienda_quarter_unlocks(),
         "recipe_unlocks": world.A1800_DATA.get_recipe_unlocks(),
         "allowed_goods_and_ships_by_session": _get_allowed_goods_and_ships_by_session(world, player),
         "cape_trelawney_free_clipper_guid": world.A1800_DATA.get_next_anno_guid(),
@@ -523,7 +524,7 @@ def generate_mod(world: "A1800World", output_directory: str):
 
     text_data: dict[str, Any] = {
         "TriggerActionType": TriggerActionType,
-        "location_notification_triggers": location_notification_triggers,
+        "location_triggers": location_triggers,
         "item_notification_triggers_by_ap_code": item_notification_triggers_by_ap_code,
         "progressive_triggers_by_name": progressive_triggers_by_name,
         "victory_quest": victory_quest,

@@ -11,10 +11,12 @@ class Trigger:
     condition: TriggerCondition
     actions: list[TriggerAction]
     auto_register: bool
+    auto_self_unlock: bool
 
-    def __init__(self, condition: TriggerCondition, actions: TriggerAction | list[TriggerAction], *, auto_register: bool = True, guid: int = 0) -> None:
+    def __init__(self, guid: int, condition: TriggerCondition, actions: TriggerAction | list[TriggerAction], *, auto_register: bool = True, auto_self_unlock: bool = True) -> None:
         self.condition = condition
         self.auto_register = auto_register
+        self.auto_self_unlock = auto_self_unlock
         self.guid = guid
 
         if isinstance(actions, TriggerAction):
@@ -23,7 +25,7 @@ class Trigger:
             self.actions = actions
 
     @classmethod
-    def from_list(cls, triggers: list[Self], *, guid: int = 0) -> Self:
+    def from_list(cls, guid: int, triggers: list[Self]) -> Self:
         if any(trigger.guid for trigger in triggers):
             raise ValueError("Triggers in list already have guids")
         identical_condition = len({trigger.condition.get_sort_key() for trigger in triggers}) == 1
@@ -35,8 +37,14 @@ class Trigger:
         remaining_actions = [
             action for trigger in triggers for action in trigger.actions if action.type_ != TriggerActionType.UNLOCK]
 
-        actions = [TriggerAction.UNLOCK(
-            [guid for action in unlock_actions for guid in action.unlock_guids],
-            [guid for action in unlock_actions for guid in action.unhide_guids])] + remaining_actions
+        actions: list[TriggerAction] = []
+        if unlock_actions:
+            actions += [TriggerAction.UNLOCK(
+                [guid for action in unlock_actions for guid in action.unlock_guids],
+                [guid for action in unlock_actions for guid in action.unhide_guids])]
+        actions += remaining_actions
 
-        return cls(triggers[0].condition, actions, guid=guid)
+        if not actions:
+            raise ValueError("Triggers in list have no actions")
+
+        return cls(guid, triggers[0].condition, actions)

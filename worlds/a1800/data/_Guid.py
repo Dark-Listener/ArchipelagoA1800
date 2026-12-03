@@ -56,9 +56,9 @@ RECIPE_GUIDS = {
 }
 
 HACIENDA_QUARTER_GUIDS = {
-    "Hacienda Jornalero Quarters": (get_next_anno_guid_static(), 101254, "Jornalero Residence", 24792),
-    "Hacienda Obrera Quarters": (get_next_anno_guid_static(), 101255, "Obrero Residence", 24793),
-    "Hacienda Artista Quarters": (get_next_anno_guid_static(), 5405, "Artista Residence", 6086),
+    "Hacienda Jornalero Quarters": 101254,
+    "Hacienda Obrera Quarters": 101255,
+    "Hacienda Artista Quarters": 5405,
 }
 
 

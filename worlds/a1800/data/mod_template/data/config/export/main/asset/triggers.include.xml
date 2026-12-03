@@ -24,6 +24,8 @@
     </Item>
   </ModOp>
 
+{% from 'triggers.util.xml' import generate_feature_unlock, generate_trigger, generate_trigger_condition with context %}
+
   <!-- Removals don't have to care about DLCs, just remove everything -->
 {% for trigger_guid, (unhide_guids, unlock_guids) in lock_guids_by_trigger.items() %}
 {% if unhide_guids %}
@@ -37,12 +39,9 @@
   <!-- Remove palace ministry unhide at 1 investor -->
   <ModOp Type="remove" GUID="130295" Path="/Values/Trigger/TriggerActions/Item/TriggerAction/Values/ActionUnlockAsset/UnhideAssets/Item[Asset='269602']" />
 
-  <!-- Add all unlockable assets-->
+  <!-- Add all unlockable assets -->
   <ModOp Type="addNextSibling" GUID="105568">
 {% for name, (guid, _, _, _, _) in recipe_unlocks.items() %}
-{{  generate_unlockable_asset(guid, name) | indent(4, true) }}
-{% endfor %}
-{% for name, (guid, _, _, _) in hacienda_quarter_unlocks.items() %}
 {{  generate_unlockable_asset(guid, name) | indent(4, true) }}
 {% endfor %}
 {% for name, guid in settled_unlocks.items() %}
@@ -59,7 +58,13 @@
 {{  generate_unlockable_asset(victory_trigger.actions[0].unlock_guids[0], "Victory Condition") | indent(4, true) }}
   </ModOp>
 
-{% from 'triggers.util.xml' import generate_trigger_asset, generate_trigger_condition with context %}
+  <!-- Add all item feature unlocks -->
+  <ModOp Type="addNextSibling" GUID="140540">
+{%  for feature_unlock in item_feature_unlocks %}
+{{  generate_feature_unlock(feature_unlock) | indent(4, true) }}
+{%  endfor %}
+  </ModOp>
+
   <!-- Make expedition unlocks dependent on custom unlocks -->
   <ModOp Type="replace" GUID="140885" Path="/Values/Trigger/TriggerCondition">
 {{( generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=expedition_unlocks["Expedition: New World"])) | indent(4, true)).rstrip() }}
@@ -144,37 +149,31 @@
   <!-- Add all triggers -->
   <ModOp Type="addNextSibling" GUID="130248">
     <!-- Grant start items -->
-{{  generate_trigger_asset(start_trigger) | indent(4, true) }}
+{{  generate_trigger(start_trigger) | indent(4, true) }}
 
     <!-- Unhide palace ministry with palace unlock -->
-{{  generate_trigger_asset(palace_ministry_unhide_trigger) | indent(4, true) }}
+{{  generate_trigger(palace_ministry_unhide_trigger) | indent(4, true) }}
 
     <!-- Unlock triggers -->
 {%  for trigger in location_triggers %}
-{{  generate_trigger_asset(trigger) | indent(4, true) }}
-{%  endfor %}
-{%  for trigger in hacienda_quarter_triggers %}
-{{  generate_trigger_asset(trigger) | indent(4, true) }}
+{{  generate_trigger(trigger) | indent(4, true) }}
 {%  endfor %}
 {%  for trigger in settled_triggers %}
-{{  generate_trigger_asset(trigger) | indent(4, true) }}
+{{  generate_trigger(trigger) | indent(4, true) }}
 {%  endfor %}
 {%  for triggers in progressive_triggers_by_name.values() %}
 {%  for trigger in triggers %}
-{{  generate_trigger_asset(trigger) | indent(4, true) }}
+{{  generate_trigger(trigger) | indent(4, true) }}
 {%  endfor %}
 {%  endfor %}
 
     <!-- Notification triggers -->
-{%  for trigger in location_notification_triggers %}
-{{  generate_trigger_asset(trigger, "Notification: ") | indent(4, true) }}
-{%  endfor %}
 {%  for trigger in item_notification_triggers_by_ap_code.values() %}
-{{  generate_trigger_asset(trigger, "Notification: ") | indent(4, true) }}
+{{  generate_trigger(trigger, "Notification: ") | indent(4, true) }}
 {%  endfor %}
 
     <!-- Victory condition triggers -->
-{{  generate_trigger_asset(victory_trigger) | indent(4, true) }}
-{{  generate_trigger_asset(release_trigger) | indent(4, true) }}
+{{  generate_trigger(victory_trigger) | indent(4, true) }}
+{{  generate_trigger(release_trigger) | indent(4, true) }}
   </ModOp>
 </ModOps>

@@ -13,9 +13,7 @@ for index, ap_code in ipairs(ap_codes) do
     end
 
     local guids = g_guids_by_ap_code[ap_code]
-    local first_unlock = guids["first_unlock"]
-    local unlock_guids = guids["unlock_guids"]
-    local location_guid = guids["location_guid"]
+    local item_guid = guids["item_guid"]
     local notification_trigger_guid = guids["notification_trigger_guid"]
     local int_local_guid = guids["int_local_guid"]
     local int_receive_guid = guids["int_receive_guid"]
@@ -28,17 +26,11 @@ for index, ap_code in ipairs(ap_codes) do
         ts.Economy.MetaStorage.AddAmount(int_receive_guid, 1)
     end
 
-    if not ts.Unlock.GetIsUnlocked(first_unlock) then
+    if item_guid ~=0 and not ts.Unlock.GetIsUnlocked(item_guid) then
         if notification_trigger_guid ~= 0 then 
             ts.Conditions.RegisterTriggerForCurrentParticipant(notification_trigger_guid)
         end
 
-        for _, guid in ipairs(unlock_guids) do
-            ts.Unlock.SetUnlockNet(guid)
-        end
-
-        if location_guid ~= 0 then
-            ts.Unlock.SetUnlockNet(location_guid)
-        end
+        ts.Unlock.SetUnlockNet(item_guid)
     end
 end

@@ -197,6 +197,8 @@ def generate_mod(world: "A1800World", output_directory: str):
     texts_taiwanese_template = template_env.get_template("data/config/gui/texts_taiwanese.xml")
     set_location_unlocked_template = template_env.get_template(
         "data/archipelago/scripts/set_location_unlocked/set_location_unlocked.py")
+    set_item_unlocked_template = template_env.get_template(
+        "data/archipelago/scripts/set_item_unlocked/set_item_unlocked.py")
     set_region_settled_template = template_env.get_template(
         "data/archipelago/scripts/set_region_settled/set_region_settled.py")
 
@@ -405,38 +407,11 @@ def generate_mod(world: "A1800World", output_directory: str):
             ]
         return []
 
-    def get_location_hints(location: Location, player: int) -> list[tuple[tuple[int, int], int]]:
-        if a1800_item := _get_local_item(location, player):
-            return get_hints(a1800_item.data.hints, player)
-        else:
-            return []
+    location_data_by_guid = {location.data.guid: (location.address, False)
+                             for location in locations if location.data.guid and location.address}
 
-    location_data_by_guid = {location.data.guid: (
-        location.address,
-        get_location_hints(location, player),
-        False
-    ) for location in locations if location.data.guid and location.address}
-
-    fixed_hints = [
-        hint for a1800_item_data in world.ITEMS.start_item_data_list for hint in get_hints(a1800_item_data.hints, player)
-    ] + get_hints([
-        ("OW: Dirt Road", Region.OW),
-        ("NW: Dirt Road", Region.NW),
-        ("AR: Road", Region.AR),
-        ("EN: Desert Road", Region.EN),
-        ("EN: Water Pump", Region.EN),
-        ("EN: Canal", Region.EN),
-    ], player) + (get_hints([
-        ("Progressive OW: Residence", Region.OW),
-        ("Progressive NW: Residence", Region.NW),
-        ("Progressive AR: Shelter", Region.AR),
-        ("Progressive EN: Residence", Region.EN),
-    ], player) if world.A1800_DATA.get_parsed_options().enable_progressive_unlocks else get_hints([
-        ("OW: Farmer Residence", Region.OW),
-        ("NW: Jornalero Residence", Region.NW),
-        ("AR: Explorer Shelter", Region.AR),
-        ("EN: Shepherd Residence", Region.EN),
-    ], player))
+    item_data_by_guid = {unlock.ap_item_guid: (get_hints(unlock.hints, player), False)
+                         for unlock in world.A1800_DATA.get_unlocks() if unlock.ap_item_guid and unlock.hints}
 
     guids_by_ap_code = {
         unlock.ap_code: unlock.ap_item_guid for unlock in world.A1800_DATA.get_unlocks() if unlock.ap_code and unlock.ap_item_guid
@@ -535,11 +510,11 @@ def generate_mod(world: "A1800World", output_directory: str):
     raw_data: dict[str, Any] = {
         "victory_guid": victory_guid,
         "location_data_by_guid": location_data_by_guid,
+        "item_data_by_guid": item_data_by_guid,
         "guids_by_ap_code": guids_by_ap_code,
         "item_notification_triggers_by_ap_code": item_notification_triggers_by_ap_code,
         "meta_products_by_name": meta_products_by_name,
         "settled_region_by_guid": settled_region_by_guid,
-        "fixed_hints": fixed_hints,
     }
 
     zipfile_path = join(output_directory, versioned_mod_name + ".zip")
@@ -609,6 +584,13 @@ def generate_mod(world: "A1800World", output_directory: str):
     }
     mod.writing_tasks.append(lambda victory_guid=victory_guid, set_location_unlocked_data=set_location_unlocked_data: (
         f"data/archipelago/scripts/set_location_unlocked/set_location_unlocked_{victory_guid}.py", set_location_unlocked_template.render(**set_location_unlocked_data)))
+
+    for item_guid in item_data_by_guid.keys():
+        set_item_unlocked_data: dict[str, Any] = {
+            "unlocked_guid": item_guid
+        }
+        mod.writing_tasks.append(lambda item_guid=item_guid, set_item_unlocked_data=set_item_unlocked_data: (
+            f"data/archipelago/scripts/set_item_unlocked/set_item_unlocked_{item_guid}.py", set_item_unlocked_template.render(**set_item_unlocked_data)))
 
     # write the mod file
     mod.write()

@@ -73,7 +73,6 @@ class HintModeOption(Choice):
     Determines the kind of hints Anno 1800 will send out. Hints will be shown for all items for which the game would
     usually display an unlock requirement - that means visible, but not unlocked buildings in the build menu as well as
     upgrades to any buildings.
-    Per default, send hints about local items only since those are shown ingame anyways.
 
     Off: Don't send any hints
 
@@ -85,7 +84,7 @@ class HintModeOption(Choice):
     option_off = 0
     option_local = 1
     option_global = 2
-    default = 1
+    default = 0
 
 
 class StartWithFlagshipOption(Toggle):
@@ -360,7 +359,7 @@ a1800_option_presets: dict[str, dict[str, Any]] = {
         "enable_docklands_logic": False,
         "enforce_cape_trelawney": 0,
         "enable_progressive_unlocks": True,
-        "hint_mode": 1,
+        "hint_mode": 0,
         "start_with_flagship": False,
         "start_with_trading_post": True,
         "required_street_for_settling": 0,
@@ -405,7 +404,7 @@ a1800_option_presets: dict[str, dict[str, Any]] = {
         "enable_docklands_logic": False,
         "enforce_cape_trelawney": 0,
         "enable_progressive_unlocks": True,
-        "hint_mode": 1,
+        "hint_mode": 0,
         "start_with_flagship": True,
         "start_with_trading_post": True,
         "required_street_for_settling": 0,
@@ -473,7 +472,7 @@ a1800_option_presets: dict[str, dict[str, Any]] = {
         "enable_docklands_logic": False,
         "enforce_cape_trelawney": 0,
         "enable_progressive_unlocks": True,
-        "hint_mode": 1,
+        "hint_mode": 0,
         "start_with_flagship": False,
         "start_with_trading_post": True,
         "required_street_for_settling": 0,
@@ -541,7 +540,7 @@ a1800_option_presets: dict[str, dict[str, Any]] = {
         "enable_docklands_logic": False,
         "enforce_cape_trelawney": 0,
         "enable_progressive_unlocks": True,
-        "hint_mode": 1,
+        "hint_mode": 0,
         "start_with_flagship": False,
         "start_with_trading_post": True,
         "required_street_for_settling": 0,

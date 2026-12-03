@@ -50,15 +50,14 @@ def _handle_ap_sync(server: RCONMMapServer, packet: RCONPacket, _body: str) -> N
     locations_checked = set()  # type: set[int] # pyright: ignore[reportTypeCommentUsage]
     hints_found = set()  # type: set[tuple[int, int]] # pyright: ignore[reportTypeCommentUsage]
 
-    hints_found |= {
-        hint for hint, hint_region in server.env["g_fixed_hints"] if hint_region & settled_regions
-    }
-
     server.env["console"].startScript(str(server.script_path / "ap_sync.lua"))
 
-    for (ap_code, hints, is_unlocked) in server.env["g_location_data_by_guid"].values():
+    for (ap_code, is_unlocked) in server.env["g_location_data_by_guid"].values():
         if is_unlocked:
             locations_checked.add(ap_code)
+
+    for (hints, is_unlocked) in server.env["g_item_data_by_guid"].values():
+        if is_unlocked:
             hints_found |= {hint for hint, hint_region in hints if hint_region & settled_regions}
 
     data = {

@@ -1,8 +1,14 @@
 g_location_data_by_guid = {
-{% for location_guid, (_, _, is_unlocked) in location_data_by_guid.items() %}
+{% for location_guid, (_, is_unlocked) in location_data_by_guid.items() %}
     { {{ location_guid }}, {{ is_unlocked }} },
 {% endfor %}
     { {{ victory_guid }}, False },
+}
+
+g_item_data_by_guid = {
+{% for item_guid, (_, is_unlocked) in item_data_by_guid.items() %}
+    { {{ item_guid }}, {{ is_unlocked }} },
+{% endfor %}
 }
 
 g_settled_region_by_guid = {

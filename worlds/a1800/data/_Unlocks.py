@@ -1879,18 +1879,18 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 {"Timber", "Bricks"}, set(), set(), "Restaurant (Blank)"),
 
     A1800Unlock("Restaurant: Archduke's Schnitzel", DLC.TOURIST_SEASON, Region.OW,
-                [132747, RECIPE_GUIDS["Recipe: Archduke's Schnitzel"][0]], (132747, [], 132814),
+                132747, (132747, [], 132814),
                 TriggerCondition.UNLOCK("Restaurant", Region.OW),
                 "Restaurant (Blank)", "Tourists", {"Pigs", "Potatoes", "Tallow"}, "Restaurant"),
 
     A1800Unlock("Restaurant: Stroggof Goulash", DLC.TOURIST_SEASON, Region.OW,
-                [132750, RECIPE_GUIDS["Recipe: Stroggof Goulash"][0]], (132750, [], 132814),
+                132750, (132750, [], 132814),
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Restaurant", Region.OW, 1, guid=135069),
                                         TriggerCondition.COUNTER_GOOD_IN_REGION("Corn", ALL_REGIONS, 1, Region.OW)),
                 "Restaurant (Blank)", "Tourists", {"Beef", "Red Peppers", "Corn"}, "Restaurant"),
 
     A1800Unlock("Restaurant: Fish and Frites", DLC.TOURIST_SEASON, Region.OW,
-                [133339, RECIPE_GUIDS["Recipe: Fish and Frites"][0]], (133339, [], 132814),
+                133339, (133339, [], 132814),
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Restaurant", Region.OW, 1, guid=135069),
                                         TriggerCondition.COUNTER("Orchard: Citrus", Region.NW, 1)),
                 "Restaurant (Blank)", "Tourists", {"Fish", "Potatoes", "Citrus"}, "Restaurant"),
@@ -1904,12 +1904,12 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 {"Timber", "Bricks"}, set(), set(), "Cafe (Blank)"),
 
     A1800Unlock("Cafe: Donut Fourre", DLC.TOURIST_SEASON, Region.OW,
-                [132753, RECIPE_GUIDS["Recipe: Donut Fourre"][0]], (132753, [], 132816),
+                132753, (132753, [], 132816),
                 TriggerCondition.UNLOCK("Cafe", Region.OW),
                 "Cafe (Blank)", "Tourists", {"Flour", "Tallow", "Jam"}, "Cafe"),
 
     A1800Unlock("Cafe: Eclair", DLC.TOURIST_SEASON, Region.OW,
-                [133347, RECIPE_GUIDS["Recipe: Eclair"][0]], (133347, [], 132816),
+                133347, (133347, [], 132816),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Cafe", Region.OW, 1, guid=133510),
                     TriggerCondition.QUEST_COMPLETE(
@@ -1921,7 +1921,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 "Cafe (Blank)", "Tourists", {"Flour", "Sugar", "Chocolate"}, "Cafe"),
 
     A1800Unlock("Cafe: Palmier Biscuit", DLC.TOURIST_SEASON, Region.OW,
-                [133348, RECIPE_GUIDS["Recipe: Palmier Biscuit"][0]], (133348, [], 132816),
+                133348, (133348, [], 132816),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Cafe", Region.OW, 1, guid=133510),
                     TriggerCondition.ANY(
@@ -1985,18 +1985,18 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 {"Timber", "Bricks"}, set(), set(), "Bar (Blank)"),
 
     A1800Unlock("Bar: Daiquiri Tropic", DLC.TOURIST_SEASON, Region.OW,
-                [132752, RECIPE_GUIDS["Recipe: Daiquiri Tropic"][0]], (132752, [], 132815),
+                132752, (132752, [], 132815),
                 TriggerCondition.UNLOCK("Bar", Region.OW),
                 "Bar (Blank)", "Tourists", {"Sugar Cane", "Rum", "Plantains"}, "Bar"),
 
     A1800Unlock("Bar: Black Muscovy", DLC.TOURIST_SEASON, Region.OW,
-                [133342, RECIPE_GUIDS["Recipe: Black Muscovy"][0]], (133342, [], 132815),
+                133342, (133342, [], 132815),
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Bar", Region.OW, 1, guid=133472),
                                         TriggerCondition.COUNTER("Members Club", Region.OW, 1)),
                 "Bar (Blank)", "Tourists", {"Coffee", "Rum", "Schnapps"}, "Bar"),
 
     A1800Unlock("Bar: Montmartre '75'", DLC.TOURIST_SEASON, Region.OW,
-                [133343, RECIPE_GUIDS["Recipe: Montmartre '75'"][0]], (133343, [], 132815),
+                133343, (133343, [], 132815),
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Bar", Region.OW, 1, guid=133472),
                                         TriggerCondition.EVENT_ACTIVE("World's Fair: Exhibitions", Region.OW)),
                 "Bar (Blank)", "Tourists", {"Sugar", "Champagne", "Citrus"}, "Bar"),
@@ -2028,13 +2028,13 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 progressive_group="The Iron Tower", progressive_tier=3),
 
     A1800Unlock("The Iron Tower: Brioche Royale", DLC.TOURIST_SEASON, Region.OW,
-                [133928, RECIPE_GUIDS["Recipe: Brioche Royale"][0]], (133928, [], 134249),
+                133928, (133928, [], 134249),
                 TriggerCondition.COUNTER("The Iron Tower", Region.OW, 1, guid=134450),
                 "The Iron Tower (Blank)", {"Tourists", "Electricity"},
                 {"Sausages", "Bread", "Beef", "Gold"}, "The Iron Tower"),
 
     A1800Unlock("The Iron Tower: Trifle Tower", DLC.TOURIST_SEASON, Region.OW,
-                [133930, RECIPE_GUIDS["Recipe: Trifle Tower"][0]], (133930, [], 134249),
+                133930, (133930, [], 134249),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("The Iron Tower", Region.OW, 1, guid=134450),
                     TriggerCondition.QUEST_COMPLETE(
@@ -2047,7 +2047,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 {"Rum", "Bread", "Grapes", "Sugar"}, "The Iron Tower"),
 
     A1800Unlock("The Iron Tower: Lady Marmelade", DLC.TOURIST_SEASON, Region.OW,
-                [133931, RECIPE_GUIDS["Recipe: Lady Marmelade"][0]], (133931, [], 134249),
+                133931, (133931, [], 134249),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("The Iron Tower", Region.OW, 1, guid=134450),
                     TriggerCondition.ALL(
@@ -2078,19 +2078,19 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     ### Needs The Passage ###
     # Building, Factory
     A1800Unlock("Restaurant: Venison en Croute", DLC.THE_PASSAGE | DLC.TOURIST_SEASON, Region.OW,
-                [133340, RECIPE_GUIDS["Recipe: Venison en Croute"][0]], (133340, [], 132814),
+                133340, (133340, [], 132814),
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Restaurant", Region.OW, 1, guid=135069),
                                         TriggerCondition.COUNTER("Boreas", Region.AR, 1)),
                 "Restaurant (Blank)", "Tourists", {"Flour", "Potatoes", "Caribou Meat"}, "Restaurant"),
 
     A1800Unlock("Cafe: Venison Tartare", DLC.THE_PASSAGE | DLC.TOURIST_SEASON, Region.OW,
-                [133349, RECIPE_GUIDS["Recipe: Venison Tartare"][0]], [(133349, [], 132816), (133367, [], 4839)],
+                133349, [(133349, [], 132816), (133367, [], 4839)],
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Cafe", Region.OW, 1, guid=133510),
                                         TriggerCondition.COUNTER("Post Office", Region.AR, 1)),
                 "Cafe (Blank)", "Tourists", {"Grapes", "Caribou Meat", "Citrus"}, "Cafe"),
 
     A1800Unlock("Bar: Glogg", DLC.THE_PASSAGE | DLC.TOURIST_SEASON, Region.OW,
-                [133345, RECIPE_GUIDS["Recipe: Glogg"][0]], (133345, [], 132815),
+                133345, (133345, [], 132815),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Bar", Region.OW, 1, guid=133472),
                     TriggerCondition.COUNTER_EXPEDITION_SOLVED(
@@ -2102,7 +2102,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 "Bar (Blank)", "Tourists", {"Whale Oil", "Grapes", "Cinnamon"}, "Bar"),
 
     A1800Unlock("The Iron Tower: Age of Exploration", DLC.THE_PASSAGE | DLC.TOURIST_SEASON, Region.OW,
-                [133932, RECIPE_GUIDS["Recipe: Age of Exploration"][0]], (133932, [], 134249),
+                133932, (133932, [], 134249),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("The Iron Tower", Region.OW, 1, guid=134450),
                     TriggerCondition.QUEST_COMPLETE(
@@ -2117,7 +2117,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     ### Needs Land of Lions ###
     # Building, Factory
     A1800Unlock("Restaurant: Lobster Cheminee", DLC.LAND_OF_LIONS | DLC.TOURIST_SEASON, Region.OW,
-                [133341, RECIPE_GUIDS["Recipe: Lobster Cheminee"][0]], (133341, [], 132814),
+                133341, (133341, [], 132814),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Restaurant", Region.OW, 1, guid=135069),
                     TriggerCondition.QUEST_COMPLETE(
@@ -2129,19 +2129,19 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 "Restaurant (Blank)", "Tourists", {"Lobster", "Citrus", "Tobacco"}, "Restaurant"),
 
     A1800Unlock("Cafe: Banana Surprise", DLC.LAND_OF_LIONS | DLC.TOURIST_SEASON, Region.OW,
-                [133350, RECIPE_GUIDS["Recipe: Banana Surprise"][0]], (133350, [], 132816),
+                133350, (133350, [], 132816),
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Cafe", Region.OW, 1, guid=133510),
                                         TriggerCondition.COUNTER_GOOD_IN_REGION("Plantains", ALL_REGIONS, 1, Region.EN)),
                 "Cafe (Blank)", "Tourists", {"Goat Milk", "Plantains", "Cinnamon"}, "Cafe"),
 
     A1800Unlock("Bar: Enbesa Sunrise", DLC.LAND_OF_LIONS | DLC.TOURIST_SEASON, Region.OW,
-                [133346, RECIPE_GUIDS["Recipe: Enbesa Sunrise"][0]], (133346, [], 132815),
+                133346, (133346, [], 132815),
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Bar", Region.OW, 1, guid=133472),
                                         TriggerCondition.POPULATION_HAPPINESS("Elders", Session.EN, 30, "Elder Residence")),
                 "Bar (Blank)", "Tourists", {"Hibiscus Petals", "Rum", "Spices"}, "Bar"),
 
     A1800Unlock("The Iron Tower: Homard Lit de Terroir", DLC.LAND_OF_LIONS | DLC.TOURIST_SEASON, Region.OW,
-                [133933, RECIPE_GUIDS["Recipe: Homard Lit de Terroir"][0]], (133933, [], 134249),
+                133933, (133933, [], 134249),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("The Iron Tower", Region.OW, 1, guid=134450),
                     TriggerCondition.QUEST_COMPLETE(
@@ -2170,18 +2170,18 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 set(), "Department Store (Blank)"),
 
     A1800Unlock("Department Store: Toasters", DLC.THE_HIGH_LIFE, Region.OW,
-                [135103, RECIPE_GUIDS["Recipe: Toasters"][0]], (136063, 136055, 136062),
+                135103, (136063, 136055, 136062),
                 TriggerCondition.UNLOCK("Department Store", Region.OW),
                 "Department Store (Blank)", {"Artisans", "Electricity"}, {"Filaments", "Steel", "Zinc"}, {"Department Store", "Toasters"}),
 
     A1800Unlock("Department Store: Vacuum Cleaners", DLC.THE_HIGH_LIFE, Region.OW,
-                [135188, RECIPE_GUIDS["Recipe: Vacuum Cleaners"][0]], [(135188, [], 137742), (137606, 137742, [])],
+                135188, [(135188, [], 137742), (137606, 137742, [])],
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Department Store", Region.OW, 1, guid=135729),
                                         TriggerCondition.COUNTER("Investor Skyscraper: Level 3", Region.OW, 5)),
                 "Department Store (Blank)", {"Artisans", "Electricity"}, {"Wool", "Celluloid", "Steel"}, {"Department Store", "Vacuum Cleaners"}),
 
     A1800Unlock("Department Store: Crockery", DLC.THE_HIGH_LIFE, Region.OW,
-                [135187, RECIPE_GUIDS["Recipe: Crockery"][0]], [(135187, [], 137741), (137606, 137742, [])],
+                135187, [(135187, [], 137741), (137606, 137742, [])],
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Department Store", Region.OW, 1, guid=135729),
                                         TriggerCondition.OBJECT_POSITION("Members Club", Region.OW, 10, "Pub")),
                 "Department Store (Blank)", {"Artisans", "Electricity"}, {"Clay", "Quartz Sand", "Lacquer"}, {"Department Store", "Crockery"}),
@@ -2245,12 +2245,12 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 set(), "Furniture Store (Blank)"),
 
     A1800Unlock("Furniture Store: Banker's Lamps", DLC.THE_HIGH_LIFE, Region.OW,
-                [135105, RECIPE_GUIDS["Recipe: Banker's Lamps"][0]], (136070, [137176, 136121], 136123),
+                135105, (136070, [137176, 136121], 136123),
                 TriggerCondition.UNLOCK("Furniture Store", Region.OW),
                 "Furniture Store (Blank)", {"Artisans", "Electricity"}, {"Light Bulbs", "Brass", "Glass"}, {"Furniture Store", "Banker's Lamps"}),
 
     A1800Unlock("Furniture Store: Vanity Screens", DLC.THE_HIGH_LIFE, Region.OW,
-                [135121, RECIPE_GUIDS["Recipe: Vanity Screens"][0]], [(135121, [], 137745), (137603, 137745, [])],
+                135121, [(135121, [], 137745), (137603, 137745, [])],
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Furniture Store", Region.OW, 1, guid=135730),
                     TriggerCondition.ITEM_SET_ACTIVE(
@@ -2262,7 +2262,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 {"Cotton Fabric", "Cherry Wood", "Lacquer"}, {"Furniture Store", "Vanity Screens"}),
 
     A1800Unlock("Furniture Store: Writing Desks", DLC.THE_HIGH_LIFE, Region.OW,
-                [135120, RECIPE_GUIDS["Recipe: Writing Desks"][0]], [(135121, [], 137745), (137603, 137745, [])],
+                135120, [(135121, [], 137745), (137603, 137745, [])],
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Furniture Store", Region.OW, 1, guid=135730),
                     TriggerCondition.FACTORY_PRODUCTIVITY("Furniture Store: Banker's Lamps", Region.OW, 100),
@@ -2296,12 +2296,12 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 set(), "Drug Store (Blank)"),
 
     A1800Unlock("Drug Store: Toothpaste", DLC.THE_HIGH_LIFE, Region.OW,
-                [134631, RECIPE_GUIDS["Recipe: Toothpaste"][0]], (137179, [137177, 136129], 136131),
+                134631, (137179, [137177, 136129], 136131),
                 TriggerCondition.UNLOCK("Drug Store", Region.OW),
                 "Drug Store (Blank)", {"Artisans", "Electricity"}, {"Coal", "Soap", "Sugar"}, {"Drug Store", "Toothpaste"}),
 
     A1800Unlock("Drug Store: Detergent", DLC.THE_HIGH_LIFE, Region.OW,
-                [135191, RECIPE_GUIDS["Recipe: Detergent"][0]], (135191, [], 137749),
+                135191, (135191, [], 137749),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Drug Store", Region.OW, 1, guid=135731),
                     TriggerCondition.COUNTER("Investor Skyscraper: Level 5", Region.OW, 40)
@@ -2309,7 +2309,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 "Drug Store (Blank)", {"Artisans", "Electricity"}, {"Citrus", "Ethanol", "Saltpetre"}, {"Drug Store", "Detergent"}),
 
     A1800Unlock("Drug Store: Lipstick", DLC.THE_HIGH_LIFE, Region.OW,
-                [135192, RECIPE_GUIDS["Recipe: Lipstick"][0]], [(135192, [], 137750), (137603, 137750, [])],
+                135192, [(135192, [], 137750), (137603, 137750, [])],
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Drug Store", Region.OW, 1, guid=135731),
                     TriggerCondition.OBJECT_POSITION("Investor Skyscraper: Level 5", Region.OW, 8, "Variety Theatre")
@@ -2414,7 +2414,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     ### Needs The Passage ###
     # Building, Factory
     A1800Unlock("Department Store: Refrigerators", DLC.THE_PASSAGE | DLC.THE_HIGH_LIFE, Region.OW,
-                [135189, RECIPE_GUIDS["Recipe: Refrigerators"][0]], (135189, [], 137743),
+                135189, (135189, [], 137743),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Department Store", Region.OW, 1, guid=135729),
                     TriggerCondition.QUEST_COMPLETE(
@@ -2429,7 +2429,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 "Department Store (Blank)", {"Artisans", "Electricity"}, {"Arctic Gas", "Steel", "Caoutchouc"}, {"Department Store", "Refrigerators"}),
 
     A1800Unlock("Furniture Store: Four-Poster Beds", DLC.THE_PASSAGE | DLC.THE_HIGH_LIFE, Region.OW,
-                [135122, RECIPE_GUIDS["Recipe: Four-Poster Beds"][0]], (135122, [], 137747),
+                135122, (135122, [], 137747),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Furniture Store", Region.OW, 1, guid=135730),
                     TriggerCondition.ALL(
@@ -2440,7 +2440,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 {"Cherry Wood", "Bear Fur", "Goose Feathers"}, {"Furniture Store", "Four-Poster Beds"}),
 
     A1800Unlock("Drug Store: Face Cream", DLC.THE_PASSAGE | DLC.THE_HIGH_LIFE, Region.OW,
-                [135193, RECIPE_GUIDS["Recipe: Face Cream"][0]], (135193, [], 137751),
+                135193, (135193, [], 137751),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Drug Store", Region.OW, 1, guid=135731),
                     TriggerCondition.ITEM_SET_ACTIVE(
@@ -2454,13 +2454,13 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     ### Needs Land of Lions ###
     # Building, Factory
     A1800Unlock("Department Store: Briefcases", DLC.LAND_OF_LIONS | DLC.THE_HIGH_LIFE, Region.OW,
-                [135190, RECIPE_GUIDS["Recipe: Briefcases"][0]], [(135190, [], 137744), (137606, 137744, [])],
+                135190, [(135190, [], 137744), (137606, 137744, [])],
                 TriggerCondition.LINEAR(TriggerCondition.COUNTER("Department Store", Region.OW, 1, guid=135729),
                                         TriggerCondition.OBJECT_POSITION("Scholar Residence", Region.OW, 8, "Department Store")),
                 "Department Store (Blank)", {"Artisans", "Electricity"}, {"Sanga Cow", "Brass", "Celluloid"}, {"Department Store", "Briefcases"}),
 
     A1800Unlock("Furniture Store: Lounge Seating", DLC.LAND_OF_LIONS | DLC.THE_HIGH_LIFE, Region.OW,
-                [135123, RECIPE_GUIDS["Recipe: Lounge Seating"][0]], (135123, [], 137748),
+                135123, (135123, [], 137748),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Furniture Store", Region.OW, 1, guid=135730),
                     TriggerCondition.COUNTER("Radio Tower", Region.OW, 2)
@@ -2469,7 +2469,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 {"Wool", "Sanga Cow", "Wanza Timber"}, {"Furniture Store", "Lounge Seating"}),
 
     A1800Unlock("Drug Store: Pomade", DLC.LAND_OF_LIONS | DLC.THE_HIGH_LIFE, Region.OW,
-                [135194, RECIPE_GUIDS["Recipe: Face Cream"][0]], (135194, [], 137752),
+                135194, (135194, [], 137752),
                 TriggerCondition.LINEAR(
                     TriggerCondition.COUNTER("Drug Store", Region.OW, 1, guid=135731),
                     TriggerCondition.OBJECT_POSITION("Apiary", Region.EN, 8, "Hibiscus Farm")

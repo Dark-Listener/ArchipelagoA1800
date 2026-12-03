@@ -41,9 +41,6 @@
 
   <!-- Add all unlockable assets -->
   <ModOp Type="addNextSibling" GUID="105568">
-{% for name, (guid, _, _, _, _) in recipe_unlocks.items() %}
-{{  generate_unlockable_asset(guid, name) | indent(4, true) }}
-{% endfor %}
 {% for name, guid in settled_unlocks.items() %}
 {{  generate_unlockable_asset(guid, name) | indent(4, true) }}
 {% endfor %}
@@ -94,10 +91,10 @@
 {{( generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=269832)) | indent(4, true)).rstrip() }}
   </ModOp>
   
-  <!-- Make recipe unlocks dependent on custom unlocks and remove unlock delays if necessary -->
-{% for recipe_guid, feature_guid, unlock_guid, quest_guid, wipe_subtriggers in recipe_unlocks.values() %}
+  <!-- Make recipe unlocks dependent on item feature unlocks and remove unlock delays or subtriggers if necessary -->
+{% for item_guid, feature_guid, unlock_guid, quest_guid, wipe_subtriggers in recipe_unlocks %}
   <ModOp Type="replace" GUID="{{ feature_guid }}" Path="/Values/Trigger/TriggerCondition">
-{{( generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=recipe_guid)) | indent(4, true)).rstrip() }}
+{{( generate_trigger_condition(TriggerCondition.UNLOCK("", Region(0), guid=item_guid)) | indent(4, true)).rstrip() }}
   </ModOp>
 {% if (unlock_guid != 0) and (quest_guid != 0) %}
   <ModOp Type="replace" GUID="{{ feature_guid }}" Path="/Values/Trigger/TriggerActions">

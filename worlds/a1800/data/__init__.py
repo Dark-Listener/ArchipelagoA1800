@@ -119,7 +119,7 @@ class A1800Data:
     def get_progressive_groups(self) -> dict[str, tuple[int, list[A1800Unlock]]]:
         return self._unlocks.get_progressive_groups()
 
-    def get_recipe_unlocks(self) -> dict[str, tuple[int, int, int, int, bool]]:
+    def get_recipe_unlocks(self) -> dict[str, tuple[int, int, int, bool]]:
         return RECIPE_GUIDS
 
     def get_regions(self) -> Sequence[A1800Region]:

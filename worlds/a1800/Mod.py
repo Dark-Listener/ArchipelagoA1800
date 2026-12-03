@@ -441,6 +441,12 @@ def generate_mod(world: "A1800World", output_directory: str):
         ap_code: trigger for ap_code in guids_by_ap_code if (trigger := _get_item_notification_trigger(ap_code))
     }
 
+    recipe_unlocks = [
+        (unlock.ap_item_guid, *world.A1800_DATA.get_recipe_unlocks()[unlock.name])
+        for unlock in world.A1800_DATA.get_unlocks()
+        if unlock.ap_item_guid and unlock.name in world.A1800_DATA.get_recipe_unlocks()
+    ]
+
     lock_guids_by_trigger: dict[int, tuple[list[int], list[int]]] = {}
     for unlock in world.A1800_DATA.get_unlocks():
         for lock_guid, unhide_trigger_guids, unlock_trigger_guids in unlock.lock_guids:
@@ -483,7 +489,7 @@ def generate_mod(world: "A1800World", output_directory: str):
         "settled_unlocks": settled_unlocks,
         "incident_feature_guids": incident_feature_guids,
         "expedition_unlocks": expedition_unlocks,
-        "recipe_unlocks": world.A1800_DATA.get_recipe_unlocks(),
+        "recipe_unlocks": recipe_unlocks,
         "allowed_goods_and_ships_by_session": _get_allowed_goods_and_ships_by_session(world, player),
         "cape_trelawney_free_clipper_guid": world.A1800_DATA.get_next_anno_guid(),
         "enbesa_second_clipper_guid": world.A1800_DATA.get_next_anno_guid(),

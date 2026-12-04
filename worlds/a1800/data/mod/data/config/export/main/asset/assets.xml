@@ -9,8 +9,9 @@
   <Include File="./quests.include.xml" />
   <Include File="./triggers.include.xml" />
 
-  <!-- Unlock all regular needs (not luxury or lifestyle) at 1 population amount to allow filling needs earlier -->
+  <!-- Unlock all non-luxury needs at 1 population amount to allow filling needs earlier -->
   <ModOp Type="remove" Path="//PopulationLevel7/PopulationInputs/Item[SupplyWeight and not(IsBonusNeed)]/NoWeightPopulationCount" />
+  <ModOp Type="remove" Path="//PopulationLevel7/PopulationInputs/Item[SupplyWeight and IsBonusNeed]/AdditionalGlobalUnlockRequirement" />
 
   <!-- Make scholar, advanced coffee, advanced rum, advanced cotton fabric, advanced pier permit research min. 5x faster -->
   <ModOp Type="replace" GUID="125340" Path="/Values/Godlike/CraftingConfig/MinimumWorkforceTime">

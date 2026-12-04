@@ -43,6 +43,16 @@ A1800_PRODUCTS: list[A1800Product] = [
     A1800Product("Oil Transport", DLC.VANILLA, ALL_REGIONS, 0, ProductType.META),
     A1800Product("Aviation", DLC.VANILLA, ALL_REGIONS, 0, ProductType.META),
 
+    A1800Product("Tracker Mode", DLC.VANILLA, ALL_REGIONS, 0, ProductType.META),
+    A1800Product("Glitched Gameplay Logic", DLC.VANILLA, ALL_REGIONS, 0, ProductType.META),
+    A1800Product("Glitched NPC Trader Logic", DLC.VANILLA, ALL_REGIONS, 0, ProductType.META),
+    A1800Product("Glitched Item Logic", DLC.VANILLA, ALL_REGIONS, 0, ProductType.META),
+    A1800Product("Trader: Sir Archibald Blake", DLC.VANILLA, Region.OW, 0, ProductType.META),
+    A1800Product("Trader: Eli Bleakworth", DLC.VANILLA, Region.OW, 0, ProductType.META),
+    A1800Product("Trader: Madame Kahina", DLC.VANILLA, Region.OW, 0, ProductType.META),
+    A1800Product("Trader: Isabel Sarmento", DLC.VANILLA, Region.NW, 0, ProductType.META),
+    A1800Product("Trader: Anne Harlow", DLC.VANILLA, Region.OW, 0, ProductType.META),
+    A1800Product("Trader: Jean La Fortune", DLC.VANILLA, Region.NW, 0, ProductType.META),
     A1800Product("Victory", DLC.VANILLA, ALL_REGIONS, 0, ProductType.META),
 
     A1800Product("Road Network", DLC.VANILLA, Region.OW, 0, ProductType.META),
@@ -188,6 +198,8 @@ A1800_PRODUCTS: list[A1800Product] = [
     ################################################################################################################
     ### SUNKEN_TREASURES                                                                                         ###
     ################################################################################################################
+    A1800Product("Trader: Old Nate", DLC.SUNKEN_TREASURES, Region.OW, 0, ProductType.META),
+
     A1800Product("Scrap", DLC.SUNKEN_TREASURES, ALL_REGIONS, 112518, ProductType.GOOD),
     A1800Product("Nice Scrap", DLC.SUNKEN_TREASURES, ALL_REGIONS, 112520, ProductType.GOOD),
     A1800Product("Special Scrap", DLC.SUNKEN_TREASURES, ALL_REGIONS, 112523, ProductType.GOOD),
@@ -201,6 +213,8 @@ A1800_PRODUCTS: list[A1800Product] = [
     ################################################################################################################
     ### THE_PASSAGE                                                                                              ###
     ################################################################################################################
+    A1800Product("Trader: Qumaq", DLC.THE_PASSAGE, Region.AR, 0, ProductType.META),
+
     A1800Product("Arctic Airships", DLC.THE_PASSAGE, ALL_REGIONS, 0, ProductType.META),
 
     A1800Product("Road Network", DLC.THE_PASSAGE, Region.AR, 0, ProductType.META),
@@ -246,6 +260,8 @@ A1800_PRODUCTS: list[A1800Product] = [
     ################################################################################################################
     ### LAND_OF_LIONS                                                                                            ###
     ################################################################################################################
+    A1800Product("Trader: Emperor Ketema", DLC.LAND_OF_LIONS, Region.EN, 0, ProductType.META),
+
     A1800Product("Research", DLC.LAND_OF_LIONS, Region.OW, 0, ProductType.META),
     A1800Product("Expedition: Enbesa", DLC.LAND_OF_LIONS, ALL_REGIONS, 0, ProductType.META),
     A1800Product("Permit: Scholar Residence", DLC.LAND_OF_LIONS, ALL_REGIONS, 0, ProductType.META),

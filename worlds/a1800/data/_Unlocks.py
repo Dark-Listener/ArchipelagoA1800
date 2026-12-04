@@ -84,6 +84,9 @@ class A1800Unlock:
     progressive_ap_code: Optional[int] = None
     progressive_ap_item_name: str = ""
     is_progression = False
+    is_glitched_gameplay = False
+    is_glitched_npc_trader = False
+    is_glitched_item = False
 
     def __init__(
         self,
@@ -192,6 +195,26 @@ class A1800Unlock:
                 output_guid = next(A1800_DATA.find_products(name, region)).guid
                 if output_guid and not output_guid in self.unlock_guids:
                     self.unlock_guids.append(output_guid)
+
+        if (any("Glitched Gameplay Logic" in field for field in [self.cost, self.maintenance, self.consumption, self.luxury, self.lifestyle])
+            or any("Glitched Gameplay Logic" in input for input in self.input)
+                or any("Glitched Gameplay Logic" in output for output in self.output)):
+            self.is_glitched_gameplay = True
+
+        if (any("Glitched NPC Trader Logic" in field for field in [self.cost, self.maintenance, self.consumption, self.luxury, self.lifestyle])
+            or any("Glitched NPC Trader Logic" in input for input in self.input)
+                or any("Glitched NPC Trader Logic" in output for output in self.output)):
+            self.is_glitched_npc_trader = True
+
+        if (any("Trader:" in entry for field in [self.cost, self.maintenance, self.consumption, self.luxury, self.lifestyle] for entry in field)
+            or any("Trader:" in input[0] for input in self.input)
+                or any("Trader:" in output[0] for output in self.output)):
+            self.is_glitched_npc_trader = True
+
+        if (any("Glitched Item Logic" in field for field in [self.cost, self.maintenance, self.consumption, self.luxury, self.lifestyle])
+            or any("Glitched Item Logic" in input for input in self.input)
+                or any("Glitched Item Logic" in output for output in self.output)):
+            self.is_glitched_item = True
 
     def apply_location_groups(self) -> None:
         for location_group in A1800_LOCATION_NAME_GROUPS.keys():
@@ -3162,6 +3185,339 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 lifestyle={"Light Bulbs", "Champagne", "Billiard Tables", "Lanterns", "Local Mail",
                            "Regional Mail", "Overseas Mail", "Jewellery", "Souvenirs"},
                 progressive_group="Hacienda Quarters", progressive_tier=3),
+] + [
+    ################################################################################################################
+    ### GLITCHED_LOGIC                                                                                           ###
+    ################################################################################################################
+    A1800Unlock("Enable Glitched Gameplay Logic", DLC.VANILLA, ALL_REGIONS,
+                output="Glitched Gameplay Logic", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Enable Glitched NPC Trader Logic", DLC.VANILLA, ALL_REGIONS,
+                output="Glitched NPC Trader Logic", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Enable Glitched Item Logic", DLC.VANILLA, ALL_REGIONS,
+                output="Glitched Item Logic", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Track Glitched Gameplay Logic", DLC.VANILLA, ALL_REGIONS,
+                input="Tracker Mode", output="Glitched Gameplay Logic", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Track Glitched NPC Trader Logic", DLC.VANILLA, ALL_REGIONS,
+                input="Tracker Mode", output="Glitched NPC Trader Logic", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Track Glitched Item Logic", DLC.VANILLA, ALL_REGIONS,
+                input="Tracker Mode", output="Glitched Item Logic", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Trader: Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input="Glitched NPC Trader Logic", output="Trader: Sir Archibald Blake",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Trader: Eli Bleakworth", DLC.VANILLA, Region.OW,
+                input="Glitched NPC Trader Logic", output="Trader: Eli Bleakworth",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Trader: Madame Kahina", DLC.VANILLA, Region.OW,
+                input="Glitched NPC Trader Logic", output="Trader: Madame Kahina",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Trader: Isabel Sarmento", DLC.VANILLA, Region.NW,
+                input={"Glitched NPC Trader Logic", "Expedition: New World", "Seafaring", "Expeditions: Level 1"}, output="Trader: Isabel Sarmento",
+                type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
+    A1800Unlock("Trader: Anne Harlow", DLC.VANILLA, Region.OW,
+                input="Glitched NPC Trader Logic", output="Trader: Anne Harlow",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Trader: Jean La Fortune", DLC.VANILLA, Region.NW,
+                input={"Glitched NPC Trader Logic", "Expedition: New World", "Seafaring", "Expeditions: Level 1"}, output="Trader: Jean La Fortune",
+                type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
+    A1800Unlock("Trader: Old Nate", DLC.SUNKEN_TREASURES, Region.OW,
+                input={"Glitched NPC Trader Logic", "Expedition: Cape Trelawney", "Seafaring", "Expeditions: Level 1"},
+                output="Trader: Old Nate", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Trader: Qumaq", DLC.THE_PASSAGE, Region.AR,
+                input={"Glitched NPC Trader Logic", "Expedition: The Arctic", "Seafaring", "Expeditions: Level 2"}, output="Trader: Qumaq",
+                type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
+    A1800Unlock("Trader: Emperor Ketema", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched NPC Trader Logic", "Expedition: Enbesa", "Seafaring", "Expeditions: Level 1"}, output="Trader: Emperor Ketema",
+                type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
+
+    ################################################################################################################
+    ### VANILLA                                                                                                  ###
+    ################################################################################################################
+    A1800Unlock("Manual Medium-Volume Trade", DLC.VANILLA, ALL_REGIONS,
+                input={"Glitched Gameplay Logic", "Seafaring"}, output="Medium-Volume Trade",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Skip Incident Buildings", DLC.VANILLA, Region.OW,
+                input="Glitched Gameplay Logic", output={"Fire Protection", "Riot Control", "Healthcare"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Skip Incident Buildings", DLC.VANILLA, Region.NW,
+                input="Glitched Gameplay Logic", output={"Fire Protection", "Riot Control", "Healthcare"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Settle NW with Paved Street", DLC.VANILLA, Region.NW,
+                input={"Glitched Gameplay Logic", "Paved Street"}, output="Road Network",
+                type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
+    A1800Unlock("Jornaleros with Fried Plantains instead of Market", DLC.VANILLA, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Fish Oil Factory",
+                       "Plantain Plantation", "Fried Plantain Kitchen"}, output="Jornaleros",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Jornaleros with Ponchos instead of Market", DLC.VANILLA, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Alpaca Farm", "Poncho Darner"},
+                output="Jornaleros", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Jornaleros with Work Clothes instead of Market", DLC.VANILLA, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Work Clothes"}, output="Jornaleros",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Jornaleros with Felt instead of Market", DLC.VANILLA, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Bricks", "Alpaca Farm",
+                       "Felt Producer"}, output="Jornaleros", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Schooner from Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Farmers"}, output={"Seafaring", "Expeditions: Level 1", "Low-Volume Trade"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Bricks, Steel Beams and Sewing Machines from Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Workers"}, output={"Bricks", "Steel Beams", "Sewing Machines"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Gunboat from Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Workers"}, output={"Seafaring", "Expeditions: Level 1", "Low-Volume Trade"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pocket Watches from Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Artisans"}, output="Pocket Watches",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Frigate and Clipper from Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Artisans"}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Ship-of-the-Line and Oil Tanker from Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Engineers"}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Expeditions: Level 3", "Low-Volume Trade", "Medium-Volume Transport", "Oil Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Gramophones from Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Investors"}, output="Gramophones",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Monitor, Battlecruiser and Cargo Ship from Sir Archibald Blake", DLC.VANILLA, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Investors"}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Expeditions: Level 3", "Low-Volume Trade", "Medium-Volume Transport", "High-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Coal and Iron from Eli Bleakworth", DLC.VANILLA, Region.OW,
+                input={"Trader: Eli Bleakworth", "Workers"}, output={"Coal", "Iron"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Zink and Copper from Eli Bleakworth", DLC.VANILLA, Region.OW,
+                input={"Trader: Eli Bleakworth", "Artisans"}, output={"Zink", "Copper"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Cement and Gold Ore from Eli Bleakworth", DLC.VANILLA, Region.OW,
+                input={"Trader: Eli Bleakworth", "Engineers"}, output={"Cement", "Gold Ore"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Rum and Chocolate from Madame Kahina", DLC.VANILLA, Region.OW,
+                input={"Trader: Madame Kahina", "Artisans"}, output={"Rum", "Chocolate"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Coffee from Madame Kahina", DLC.VANILLA, Region.OW,
+                input={"Trader: Madame Kahina", "Engineers"}, output="Coffee",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pearls and Cigars from Madame Kahina", DLC.VANILLA, Region.OW,
+                input={"Trader: Madame Kahina", "Investors"}, output={"Pearls", "Cigars"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Sugar Cane, Cocoa and Sugar from Isabel Sarmento", DLC.VANILLA, Region.NW,
+                input={"Trader: Isabel Sarmento", ("Farmers", Region.OW)}, output={"Sugar Cane", "Cocoa", "Sugar"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Weapons from Isabel Sarmento (Passive Trade only)", DLC.VANILLA, Region.NW,
+                input={"Trader: Isabel Sarmento", ("Farmers", Region.OW)}, output="Weapons",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Frigate and Clipper from Isabel Sarmento", DLC.VANILLA, Region.NW,
+                input={"Trader: Isabel Sarmento", ("Artisans", Region.OW)}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Ship-of-the-Line from Isabel Sarmento", DLC.VANILLA, Region.NW,
+                input={"Trader: Isabel Sarmento", ("Engineers", Region.OW)}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Expeditions: Level 3", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Cotton Fabric, Pearls and Tobacco from Isabel Sarmento", DLC.VANILLA, Region.NW,
+                input={"Trader: Isabel Sarmento", ("Investors", Region.OW)}, output={"Cotton Fabric", "Pearls", "Tobacco"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Monitor, Battlecruiser and Cargo Ship from Isabel Sarmento", DLC.VANILLA, Region.NW,
+                input={"Trader: Isabel Sarmento", ("Investors", Region.OW)}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Expeditions: Level 3", "Low-Volume Trade", "Medium-Volume Transport", "High-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Sails and Weapons from Anne Harlow", DLC.VANILLA, Region.OW,
+                input={"Trader: Anne Harlow", "Workers"}, output={"Sails", "Weapons"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pirate Gunboat from Anne Harlow", DLC.VANILLA, Region.OW,
+                input={"Trader: Anne Harlow", "Workers"}, output={"Seafaring", "Expeditions: Level 1", "Low-Volume Trade"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Rum from Anne Harlow (Passive Trade only)", DLC.VANILLA, Region.OW,
+                input={"Trader: Anne Harlow", "Artisans"}, output="Rum",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pirate Frigate from Anne Harlow", DLC.VANILLA, Region.OW,
+                input={"Trader: Anne Harlow", "Artisans"}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Gold from Anne Harlow", DLC.VANILLA, Region.OW,
+                input={"Trader: Anne Harlow", "Engineers"}, output="Gold",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pirate Ship-of-the-Line and Royal Ship-of-the-Line from Anne Harlow", DLC.VANILLA, Region.OW,
+                input={"Trader: Anne Harlow", "Engineers"}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Expeditions: Level 3", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Advanced Weapons from Anne Harlow", DLC.VANILLA, Region.OW,
+                input={"Trader: Anne Harlow", "Investors"}, output="Advanced Weapons",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pirate Monitor, Pyrphorian Monitor, Extravaganza Steamer and Pyrphorian Warship from Anne Harlow", DLC.VANILLA, Region.OW,
+                input={"Trader: Anne Harlow", "Investors"}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Expeditions: Level 3", "Low-Volume Trade", "Medium-Volume Transport", "High-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Sails and Weapons from Jean La Fortune", DLC.VANILLA, Region.NW,
+                input={"Trader: Jean La Fortune", ("Workers", Region.OW)}, output={"Sails", "Weapons"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pirate Gunboat from Jean La Fortune", DLC.VANILLA, Region.NW,
+                input={"Trader: Jean La Fortune", ("Workers", Region.OW)}, output={"Seafaring", "Expeditions: Level 1", "Low-Volume Trade"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Rum from Jean La Fortune (Passive Trade only)", DLC.VANILLA, Region.NW,
+                input={"Trader: Jean La Fortune", ("Artisans", Region.OW)}, output="Rum",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pirate Frigate from Jean La Fortune", DLC.VANILLA, Region.NW,
+                input={"Trader: Jean La Fortune", ("Artisans", Region.OW)}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Gold from Jean La Fortune", DLC.VANILLA, Region.NW,
+                input={"Trader: Jean La Fortune", ("Engineers", Region.OW)}, output="Gold",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pirate Ship-of-the-Line from Jean La Fortune", DLC.VANILLA, Region.NW,
+                input={"Trader: Jean La Fortune", ("Engineers", Region.OW)}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Expeditions: Level 3", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Advanced Weapons from Jean La Fortune", DLC.VANILLA, Region.NW,
+                input={"Trader: Jean La Fortune", ("Investors", Region.OW)}, output="Advanced Weapons",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Pirate Monitor, Pyrphorian Monitor, Pyrphorian Battlecruiser and Pyrphorian Warship from Jean La Fortune", DLC.VANILLA, Region.NW,
+                input={"Trader: Jean La Fortune", ("Investors", Region.OW)}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Expeditions: Level 3", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+
+    ################################################################################################################
+    ### SUNKEN_TREASURES                                                                                         ###
+    ################################################################################################################
+    A1800Unlock("Iron and Steel from Old Nate", DLC.SUNKEN_TREASURES, Region.OW,
+                input={"Trader: Old Nate", "Workers"}, output={"Iron", "Steel"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Scrap, Nice Scrap and Special Scrap from Old Nate (Passive Trade only)", DLC.SUNKEN_TREASURES, Region.OW,
+                input={"Trader: Old Nate", "Artisans"}, output={"Scrap", "Nice Scrap", "Special Scrap"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Saltpetre, Caoutchouc, Filemanets and Steam Motors from Old Nate", DLC.SUNKEN_TREASURES, Region.OW,
+                input={"Trader: Old Nate", "Engineers"}, output={"Saltpetre", "Caoutchouc", "Filaments", "Steam Motors"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Chassis from Old Nate", DLC.SUNKEN_TREASURES, Region.OW,
+                input={"Trader: Old Nate", "Investors"}, output="Chassis",
+                type_=UnlockType.META | UnlockType.FACTORY),
+
+    ################################################################################################################
+    ### THE_PASSAGE                                                                                              ###
+    ################################################################################################################
+    A1800Unlock("Skip Incident Buildings", DLC.THE_PASSAGE, Region.AR,
+                input="Glitched Gameplay Logic", output={"Fire Protection", "Healthcare"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Explorers without Heat", DLC.THE_PASSAGE, Region.AR,
+                input={"Glitched Gameplay Logic", "Explorer Shelter", "Timber", "Canteen"}, output="Explorers",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Explorers with Pemmican instead of Canteen", DLC.THE_PASSAGE, Region.AR,
+                input={"Glitched Gameplay Logic", "Explorer Shelter", "Timber", "Caribou Hunting Cabin",
+                       "Whaling Station", "Pemmican Cookhouse"}, output="Explorers",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Explorers with Oil Lamps instead of Canteen", DLC.THE_PASSAGE, Region.AR,
+                input={"Glitched Gameplay Logic", "Explorer Shelter", "Timber", "Brass", "Whaling Station",
+                       "Oil Lamp Factory"}, output="Explorers", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Explorers with Bread instead of Canteen", DLC.THE_PASSAGE, Region.AR,
+                input={"Glitched Gameplay Logic", "Explorer Shelter", "Timber", "Bread"}, output="Explorers",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Explorers with Tallow instead of Canteen", DLC.THE_PASSAGE, Region.AR,
+                input={"Glitched Gameplay Logic", "Explorer Shelter", "Timber", "Tallow"}, output="Explorers",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Whale Oil, Caribou Meat, Pemmican, Seal Skin and Bear Fur from Qumaq", DLC.THE_PASSAGE, Region.AR,
+                input={"Trader: Qumaq", ("Engineers", Region.OW)},
+                output={"Whale Oil", "Caribou Meat", "Pemmican", "Seal Skin", "Bear Fur"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Huskies from Qumaq", DLC.THE_PASSAGE, Region.AR,
+                input={"Trader: Qumaq", ("Investors", Region.OW)}, output="Huskies",
+                type_=UnlockType.META | UnlockType.FACTORY),
+
+    ################################################################################################################
+    ### LAND_OF_LIONS                                                                                            ###
+    ################################################################################################################
+    A1800Unlock("Skip Incident Buildings", DLC.LAND_OF_LIONS, Region.EN,
+                input="Glitched Gameplay Logic", output={"Fire Protection", "Riot Control", "Healthcare"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Jornaleros with Teff instead of Market", DLC.LAND_OF_LIONS, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Teff"}, output="Jornaleros",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Shepherds with Goat Milk instead of Market", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Goat Farm"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Shepherds with Finery instead of Market", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Linseed Farm", "Linen Mill",
+                       "Embroiderer"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Shepherds with Dried Meat instead of Market", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Sanga Farm", "Salt Works",
+                       "Dry-House"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Shepherds with Wanza Timber instead of Market", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Wanza Woodcutter"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Shepherds with Grain instead of Market", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Grain"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Shepherds with Ponchos instead of Market", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Ponchos"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Shepherds with Canned Food instead of Market", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Canned Food"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Hibiscus Petals and Linen from Emperor Ketema", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Trader: Emperor Ketema", "Shepherds"}, output={"Hibiscus Petals", "Linen"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Frigate from Emperor Ketema", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Trader: Emperor Ketema", "Shepherds"}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Clipper from Emperor Ketema", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Trader: Emperor Ketema", "Elders"}, output={"Seafaring", "Expeditions: Level 1", "Expeditions: Level 2", "Low-Volume Trade", "Medium-Volume Transport"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Mud Bricks from Emperor Ketema", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Trader: Emperor Ketema", "Elders"}, output="Mud Bricks",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Sanga Cow and Spiced Flour from Emperor Ketema", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Trader: Emperor Ketema", ("Scholars", Region.OW)}, output={"Sanga Cow", "Spiced Flour"},
+                type_=UnlockType.META | UnlockType.FACTORY),
+
+    ################################################################################################################
+    ### TOURIST_SEASON                                                                                           ###
+    ################################################################################################################
+    A1800Unlock("Shepherds with Jam instead of Market", DLC.LAND_OF_LIONS | DLC.TOURIST_SEASON, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Jam"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+
+    ################################################################################################################
+    ### THE_HIGH_LIFE                                                                                            ###
+    ################################################################################################################
+    A1800Unlock("Manual High-Volume Trade", DLC.THE_HIGH_LIFE, ALL_REGIONS,
+                input={"Glitched Gameplay Logic", "Seafaring"}, output="High-Volume Trade",
+                type_=UnlockType.META | UnlockType.FACTORY),
+
+    ################################################################################################################
+    ### SEEDS_OF_CHANGE                                                                                          ###
+    ################################################################################################################
+    A1800Unlock("Settle NW with Hacienda Paving", DLC.SEEDS_OF_CHANGE, Region.NW,
+                input={"Glitched Gameplay Logic", "#UNLOCK#Hacienda", "Hacienda Paving"},
+                output="Road Network", type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
+    A1800Unlock("Settle NW with Hacienda Pathway", DLC.SEEDS_OF_CHANGE, Region.NW,
+                input={"Glitched Gameplay Logic", "#UNLOCK#Hacienda", "Hacienda Pathway"},
+                output="Road Network", type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
+    A1800Unlock("Hacienda Jornaleros Quarters unlocked with a single regular Jornalero", DLC.NEW_WORLD_RISING, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Bricks", "Hacienda",
+                       "Hacienda Jornalero Quarters"}, output="Jornaleros", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Shepherds with Hot Sauce instead of Market", DLC.LAND_OF_LIONS | DLC.SEEDS_OF_CHANGE, Region.EN,
+                input={"Glitched Gameplay Logic", "Shepherd Residence", "Wanza Timber", "Hot Sauce"},
+                output="Shepherds", type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Explorers with Hot Sauce instead of Canteen", DLC.THE_PASSAGE | DLC.SEEDS_OF_CHANGE, Region.AR,
+                input={"Glitched Gameplay Logic", "Explorer Shelter", "Timber", "Hot Sauce"}, output="Explorers",
+                type_=UnlockType.META | UnlockType.FACTORY),
+
+    ################################################################################################################
+    ### EMPIRE_OF_THE_SKIES                                                                                      ###
+    ################################################################################################################
+    A1800Unlock("Bauxite from Sir Archibald Blake", DLC.EMPIRE_OF_THE_SKIES, Region.OW,
+                input={"Trader: Sir Archibald Blake", "Artisans"}, output="Bauxite",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Aluminium Profiles from Isabel Sarmento", DLC.EMPIRE_OF_THE_SKIES, Region.NW,
+                input={"Trader: Isabel Sarmento", ("Artisans", Region.OW)}, output="Aluminium Profiles",
+                type_=UnlockType.META | UnlockType.FACTORY),
+
+    ################################################################################################################
+    ### NEW_WORLD_RISING                                                                                         ###
+    ################################################################################################################
+    A1800Unlock("Jornaleros with Soccer Balls instead of Market", DLC.NEW_WORLD_RISING, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Nandu Farm",
+                       "Caoutchouc Plantation", "Ball Manufactory"}, output="Jornaleros",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Jornaleros with Soccer Balls instead of Market (Hacienda-Caoutchouc)",
+                DLC.SEEDS_OF_CHANGE | DLC.NEW_WORLD_RISING, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Bricks", "Nandu Farm", "Hacienda",
+                       "Hacienda Caoutchouc Plantation", "Ball Manufactory"}, output="Jornaleros",
+                type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Jornaleros with Beach instead of Market", DLC.NEW_WORLD_RISING, Region.NW,
+                input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Beach"}, output="Jornaleros",
+                type_=UnlockType.META | UnlockType.FACTORY),
 ]
 
 
@@ -3205,6 +3561,8 @@ class Unlocks:
             self._add_guids_to_condition(a1800_unlock.condition)
             self._regenerate_condition_ap_location_name(a1800_unlock.condition)
             self._add_hints(a1800_unlock)
+
+        self._handle_glitched_logic()
 
         self._a1800_unlock_locations = sorted(
             [unlock for unlock in self._a1800_unlocks if not UnlockType.META in unlock.type_],
@@ -3506,6 +3864,58 @@ class Unlocks:
 
         self._clean_dlc_references(parsed_options.enabled_dlcs)
 
+    def _handle_glitched_logic(self) -> None:
+        parsed_options = self._A1800_DATA.get_parsed_options()
+
+        if (parsed_options.glitched_gameplay_logic == ParsedOptions.GlitchedLogic.OFF or
+                (parsed_options.glitched_gameplay_logic == ParsedOptions.GlitchedLogic.TRACKER and not parsed_options.tracker_mode)):
+            self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if not unlock.is_glitched_gameplay]
+        elif parsed_options.glitched_gameplay_logic == ParsedOptions.GlitchedLogic.TRACKER:
+            self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if unlock.name !=
+                                   "Enable Glitched Gameplay Logic"]
+        elif parsed_options.glitched_gameplay_logic == ParsedOptions.GlitchedLogic.IN_LOGIC:
+            if not parsed_options.tracker_mode:
+                self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if not "Track Glitched" in unlock.name]
+            if parsed_options.incident_difficulty != ParsedOptions.IncidentDifficulty.BRUTAL:
+                self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if unlock.name !=
+                                       "Skip Incident Buildings"]
+            if parsed_options.paved_street_for_settling:
+                self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if unlock.name !=
+                                       "Settle NW with Paved Street"]
+            if parsed_options.hacienda_street_for_settling:
+                self._a1800_unlocks = [
+                    unlock for unlock in self._a1800_unlocks if not "Settle NW with Hacienda" in unlock.name]
+            if parsed_options.allow_hacienda_residences_upon_unlock:
+                self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if unlock.name !=
+                                       "Hacienda Jornaleros Quarters unlocked with a single regular Jornalero"]
+
+        if (parsed_options.glitched_npc_trader_logic == ParsedOptions.GlitchedLogic.OFF or
+                (parsed_options.glitched_npc_trader_logic == ParsedOptions.GlitchedLogic.TRACKER and not parsed_options.tracker_mode)):
+            self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if not unlock.is_glitched_npc_trader]
+        else:
+            if parsed_options.glitched_npc_trader_logic == ParsedOptions.GlitchedLogic.TRACKER:
+                self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if unlock.name !=
+                                       "Enable Glitched NPC Trader Logic"]
+            if not ParsedOptions.NPCTraders.ELI_BLEAKWORTH in parsed_options.enabled_npc_traders:
+                self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if not "Eli Bleakworth" in unlock.name]
+            if not ParsedOptions.NPCTraders.MADAME_KAHINA in parsed_options.enabled_npc_traders:
+                self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if not "Madame Kahina" in unlock.name]
+            if not ParsedOptions.NPCTraders.ISABEL_SARMENTO in parsed_options.enabled_npc_traders:
+                self._a1800_unlocks = [
+                    unlock for unlock in self._a1800_unlocks if not "Isabel Sarmento" in unlock.name]
+            if not ParsedOptions.NPCTraders.ANNE_HARLOW in parsed_options.enabled_npc_traders:
+                self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if not "Anne Harlow" in unlock.name]
+            if not ParsedOptions.NPCTraders.JEAN_LA_FORTUNE in parsed_options.enabled_npc_traders:
+                self._a1800_unlocks = [
+                    unlock for unlock in self._a1800_unlocks if not "Jean La Fortune" in unlock.name]
+
+        if (parsed_options.glitched_item_logic == ParsedOptions.GlitchedLogic.OFF or
+                (parsed_options.glitched_item_logic == ParsedOptions.GlitchedLogic.TRACKER and not parsed_options.tracker_mode)):
+            self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if not unlock.is_glitched_item]
+        elif parsed_options.glitched_item_logic == ParsedOptions.GlitchedLogic.TRACKER:
+            self._a1800_unlocks = [unlock for unlock in self._a1800_unlocks if unlock.name !=
+                                   "Enable Glitched Item Logic"]
+
     def _verify_data(self) -> None:
         # Assure all references exist
         for unlock in self.get_unlocks():
@@ -3525,8 +3935,12 @@ class Unlocks:
                     f"Unlock {unlock} references non-existent maintenance {maintenance}"
 
             for name, region in unlock.input:
-                assert next(self._A1800_DATA.find_products(name, region), None), \
-                    f"Unlock {unlock} references non-existent input {name}"
+                verify_name = name
+                if verify_name.startswith("#UNLOCK#"):
+                    verify_name = verify_name.removeprefix("#UNLOCK#")
+                assert next(self._A1800_DATA.find_products(verify_name, region), None) or \
+                    next(self.find_unlocks(verify_name, region), None), \
+                    f"Unlock {unlock} references non-existent input {verify_name}"
 
             for name, region in unlock.output:
                 assert next(self._A1800_DATA.find_products(name, region), None), \

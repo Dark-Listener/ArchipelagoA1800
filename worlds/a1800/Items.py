@@ -58,8 +58,10 @@ def _to_item_data(world: "A1800World", obj: A1800EventItem | A1800Unlock) -> Opt
     elif obj.is_progression:
         event_locations = [event_location.ap_location_name for event_location_name in obj.locations for event_location
                            in world.A1800_DATA.find_event_locations(event_location_name, obj.name, obj.region)]
-        is_starting_item: bool = any(
-            map(lambda ap_location_name: "Starting Goods" in ap_location_name, event_locations))
+        is_starting_item: bool = any(map(lambda ap_location_name: any(
+            starting_goods in ap_location_name for starting_goods in [
+                "Starting Goods", "Enable Glitched Gameplay Logic", "Enable Glitched NPC Trader Logic", "Enable Glitched Item Logic"
+            ]), event_locations))
         return A1800ItemData(
             obj.ap_item_name,
             IC.progression,

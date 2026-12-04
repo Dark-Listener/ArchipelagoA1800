@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from Options import Choice, DefaultOnToggle, ExcludeLocations, OptionCounter, OptionGroup, OptionList, PerGameCommonOptions, Toggle
+from Options import Choice, DefaultOnToggle, ExcludeLocations, OptionCounter, OptionGroup, OptionList, PerGameCommonOptions, Toggle, Visibility
 
 ################
 # Game Options #
@@ -105,10 +105,27 @@ class StartWithTradingPostOption(DefaultOnToggle):
     display_name = "Start with Trading Post"
 
 
+class EnabledNPCTradersOption(OptionList):
+    """
+    List of all enabled NPC Traders. Only relevant so the 'Glitched NPC Trader Logic'-option knows which NPC traders
+    are available. This should match your settings when starting your game.
+
+    Note: Only traders which can be disabled must be selected here (see valid keys below).
+
+    Warning: If you select any of the pirates, the glitched NPC trader logic will require you to get trading rights
+    with them.
+
+    Valid keys: 'eli-bleakworth', 'madame-kahina', 'isabel-sarmento', 'anne-harlow', 'jean-la-fortune'
+    """
+    display_name = "Enabled NPC Traders"
+    valid_keys = ["eli-bleakworth", "madame-kahina", "isabel-sarmento", "anne-harlow", "jean-la-fortune"]
+    default = ["eli-bleakworth", "madame-kahina", "isabel-sarmento"]
+
+
 class RequiredStreetForSettlingOption(Choice):
     """
-    Sets which level of street must be availablee for the randomizer to assume ability to settle. Only affects the
-    New World.
+    Sets which level of street must be available for the randomizer to assume ability to settle. Only affects the New
+    World.
 
     Basic: The dirt road must be available.
 
@@ -190,6 +207,86 @@ class FreeGoodsAndShipsOption(Choice):
     option_vanilla = 3
     option_generous = 4
     default = 1
+
+
+class GlitchedGameplayLogicOption(Choice):
+    """
+    Determines whether glitched logic for gameplay is turned off, displayed in the tracker (yellow boxes) or in logic.
+    Glitched logic for gameplay groups all things that can be done during normal gameplay to skip progression in an
+    unintended way - for example by supplying a population with a lifestyle good to skip the marketplace or upgrading
+    population before reaching the trade volume level the randomizer usually ensures or even settling a session
+    without a warehouse.
+    This does not include NPC traders or item use.
+
+    Note: Incident difficulty settings take precedence over this setting, so with glitched gameplay logic on "in logic"
+    on normal incident difficulty, you are still guaranteed a fire station before workers.
+
+    Off: Glitched gameplay logic is ignored and not shown in the tracker.
+
+    Tracker: Glitched gameplay logic is shown in the tracker as yellow squares when it would be possible to reach checks
+    outside of normal logic.
+
+    In Logic: You are expected to use anything you can during gameplay to reach checks. Only recommended for advanced
+    players - you'll have to pull out all the tricks. This may not be terribly fun since you may have to settle the
+    entire New World without a warehouse for example. You were warned.
+    """
+    display_name = "Glitched Gameplay Logic"
+    option_off = 0
+    option_tracker = 1
+    option_in_logic = 2
+    default = 1
+
+
+class GlitchedNPCTraderLogicOption(Choice):
+    """
+    Determines whether glitched logic for NPC traders is turned off, displayed in the tracker (yellow boxes) or in
+    logic. Glitched logic for NPC traders groups all things that can be done to skip progression in an unintended way by
+    purchasing goods from an NPC trader - for example by upgrading workers to artisans using steel beams from Archie.
+    This does not include regular gameplay skips or item use.
+
+    Off: Glitched NPC trader logic is ignored and not shown in the tracker.
+
+    Tracker: Glitched NPC trader logic is shown in the tracker as yellow squares when it would be possible to reach
+    checks outside of normal logic.
+
+    In Logic: You are expected to purchase goods from NPC traders to reach checks. This may have you source almost
+    all your construction materials from Archie with his limited refill. You were warned.
+    """
+    display_name = "Glitched NPC Trader Logic"
+    option_off = 0
+    option_tracker = 1
+    option_in_logic = 2
+    default = 1
+
+
+class GlitchedItemLogicOption(Choice):
+    """
+    Determines whether glitched logic for items is turned off, displayed in the tracker (yellow boxes) or in logic.
+    Glitched logic for items groups all things that can be done to skip progression in an unintended way by
+    using items (whether from expeditions or NPC traders) - for example by using the actor to supply canned food from a
+    variety theatre.
+    This does not include regular gameplay skips or NPC traders.
+
+    Off: Glitched item logic is ignored and not shown in the tracker.
+
+    Tracker: Glitched item logic is shown in the tracker as yellow squares when it would be possible to reach
+    checks outside of normal logic.
+
+    In Logic: You are expected to use any available items to reach checks. This may force you into heavy RNG situations
+    where you have to grind for specific items. You were warned.
+
+    Defaults to off as item skips might be confusing in the tracker.
+    """
+    display_name = "Glitched Item Logic"
+    option_off = 0
+    option_tracker = 1
+    option_in_logic = 2
+    default = 0
+    visibility = Visibility.none
+
+
+class TrackerMode(Toggle):
+    visibility = Visibility.none
 
 ######################
 # Victory Conditions #
@@ -321,10 +418,15 @@ class A1800Options(PerGameCommonOptions):
     hint_mode: HintModeOption
     start_with_flagship: StartWithFlagshipOption
     start_with_trading_post: StartWithTradingPostOption
+    enabled_npc_traders: EnabledNPCTradersOption
     required_street_for_settling: RequiredStreetForSettlingOption
     allow_hacienda_residences_upon_unlock: AllowHaciendaResidencesUponUnlockOption
     incident_difficulty: IncidentDifficultyOption
     free_goods_and_ships: FreeGoodsAndShipsOption
+    glitched_gameplay_logic: GlitchedGameplayLogicOption
+    glitched_npc_trader_logic: GlitchedNPCTraderLogicOption
+    glitched_item_logic: GlitchedItemLogicOption
+    tracker_mode: TrackerMode
 
     # Victory Conditions
     required_population: RequiredPopulationOption
@@ -362,10 +464,14 @@ a1800_option_presets: dict[str, dict[str, Any]] = {
         "hint_mode": 0,
         "start_with_flagship": False,
         "start_with_trading_post": True,
+        "enabled_npc_traders": ["eli-bleakworth", "madame-kahina", "isabel-sarmento"],
         "required_street_for_settling": 0,
         "allow_hacienda_residences_upon_unlock": False,
         "incident_difficulty": 1,
         "free_goods_and_ships": 1,
+        "glitched_gameplay_logic": 1,
+        "glitched_npc_trader_logic": 1,
+        "glitched_item_logic": 0,
         "required_population": {
             "00-farmers": 0,
             "01-workers": 0,
@@ -407,10 +513,14 @@ a1800_option_presets: dict[str, dict[str, Any]] = {
         "hint_mode": 0,
         "start_with_flagship": True,
         "start_with_trading_post": True,
+        "enabled_npc_traders": ["eli-bleakworth", "madame-kahina", "isabel-sarmento"],
         "required_street_for_settling": 0,
         "allow_hacienda_residences_upon_unlock": False,
         "incident_difficulty": 1,
         "free_goods_and_ships": 2,
+        "glitched_gameplay_logic": 1,
+        "glitched_npc_trader_logic": 1,
+        "glitched_item_logic": 0,
         "required_population": {
             "00-farmers": 0,
             "01-workers": 0,
@@ -475,10 +585,14 @@ a1800_option_presets: dict[str, dict[str, Any]] = {
         "hint_mode": 0,
         "start_with_flagship": False,
         "start_with_trading_post": True,
+        "enabled_npc_traders": ["eli-bleakworth", "madame-kahina", "isabel-sarmento"],
         "required_street_for_settling": 0,
         "allow_hacienda_residences_upon_unlock": False,
         "incident_difficulty": 1,
         "free_goods_and_ships": 1,
+        "glitched_gameplay_logic": 1,
+        "glitched_npc_trader_logic": 1,
+        "glitched_item_logic": 0,
         "required_population": {
             "00-farmers": 0,
             "01-workers": 0,
@@ -543,10 +657,14 @@ a1800_option_presets: dict[str, dict[str, Any]] = {
         "hint_mode": 0,
         "start_with_flagship": False,
         "start_with_trading_post": True,
+        "enabled_npc_traders": ["eli-bleakworth", "madame-kahina", "isabel-sarmento"],
         "required_street_for_settling": 0,
         "allow_hacienda_residences_upon_unlock": False,
         "incident_difficulty": 1,
         "free_goods_and_ships": 1,
+        "glitched_gameplay_logic": 1,
+        "glitched_npc_trader_logic": 1,
+        "glitched_item_logic": 0,
         "required_population": {
             "00-farmers": 0,
             "01-workers": 0,

@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Iterator, TYPE_CHECKING
+from typing import Iterator, TYPE_CHECKING, Optional
 
 from ._Enums import DLC, NO_REGION, ProductType, Region
 from ._Unlocks import create_unlock_name
@@ -37,6 +37,9 @@ class EventItems:
 
     def get_event_items(self) -> Sequence[A1800EventItem]:
         return self._a1800_event_items
+
+    def find_ap_item(self, ap_name: str) -> Optional[A1800EventItem]:
+        return next((event_item for event_item in self._a1800_event_items if event_item.ap_item_name == ap_name), None)
 
     def find_event_items(self, name: str, region: Region = NO_REGION) -> Iterator[A1800EventItem]:
         return (event_item for event_item in self._a1800_event_items if event_item.name == name and region in event_item.region)

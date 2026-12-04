@@ -62,8 +62,8 @@ class A1800Data:
     def append_event_location(self, event_location: A1800EventLocation) -> None:
         self._event_locations.append_event_location(event_location)
 
-    def find_ap_item(self, ap_name: str) -> Optional[A1800Unlock]:
-        return self._unlocks.find_ap_item(ap_name)
+    def find_ap_item(self, ap_name: str) -> Optional[A1800Unlock | A1800EventItem]:
+        return self._unlocks.find_ap_item(ap_name) or self._event_items.find_ap_item(ap_name)
 
     def find_chains(self, name: str, unlock_name: str, unlock_region: Region, region: Optional[Region] = None) -> Iterator[A1800Chain]:
         return self._chains.find_chains(name, unlock_name, unlock_region, region)

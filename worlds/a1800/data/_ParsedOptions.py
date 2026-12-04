@@ -10,13 +10,6 @@ if TYPE_CHECKING:
 
 
 class ParsedOptions:
-    full_accessibility: bool
-    enabled_dlcs: DLC
-    enable_docklands_logic: bool
-    required_population: dict[str, int]
-    required_skyscrapers: dict[str, int]
-    required_monuments: list[tuple[str, Region]]
-
     class EnforceCapeTrelawney(Enum):
         OFF = 0
         BY_ARTISANS = 1
@@ -27,6 +20,28 @@ class ParsedOptions:
         OFF = 0
         LOCAL = 1
         GLOBAL = 2
+
+    class NPCTraders(Enum):
+        ELI_BLEAKWORTH = 0
+        MADAME_KAHINA = 1
+        ISABEL_SARMENTO = 2
+        ANNE_HARLOW = 3
+        JEAN_LA_FORTUNE = 4
+
+    def _to_trader(self, name: str) -> NPCTraders:
+        match(name):
+            case "eli-bleakworth":
+                return self.NPCTraders.ELI_BLEAKWORTH
+            case "madame-kahina":
+                return self.NPCTraders.MADAME_KAHINA
+            case "isabel-sarmento":
+                return self.NPCTraders.ISABEL_SARMENTO
+            case "anne-harlow":
+                return self.NPCTraders.ANNE_HARLOW
+            case "jean-la-fortune":
+                return self.NPCTraders.JEAN_LA_FORTUNE
+            case _:
+                assert False
 
     class IncidentDifficulty(Enum):
         EASY = 0
@@ -40,6 +55,11 @@ class ParsedOptions:
         IN_LOGIC_GENEROUS = 2
         VANILLA = 3
         GENEROUS = 4
+
+    class GlitchedLogic(Enum):
+        OFF = 0
+        TRACKER = 1
+        IN_LOGIC = 2
 
     def __init__(self, options: "A1800Options"):
         ### Game Options ###
@@ -63,6 +83,8 @@ class ParsedOptions:
         self.start_with_flagship = bool(options.start_with_flagship)
         self.start_with_trading_post = bool(options.start_with_trading_post)
 
+        self.enabled_npc_traders = [self._to_trader(trader) for trader in set(options.enabled_npc_traders)]
+
         self.paved_street_for_settling = options.required_street_for_settling.value & 1
         self.hacienda_street_for_settling = options.required_street_for_settling.value & 2
 
@@ -71,6 +93,14 @@ class ParsedOptions:
         self.incident_difficulty = ParsedOptions.IncidentDifficulty(int(options.incident_difficulty.value))
 
         self.free_goods_and_ships = ParsedOptions.FreeGoodsAndShips(int(options.free_goods_and_ships.value))
+
+        self.glitched_gameplay_logic = ParsedOptions.GlitchedLogic(int(options.glitched_gameplay_logic))
+
+        self.glitched_npc_trader_logic = ParsedOptions.GlitchedLogic(int(options.glitched_npc_trader_logic))
+
+        self.glitched_item_logic = ParsedOptions.GlitchedLogic(int(options.glitched_item_logic))
+
+        self.tracker_mode = bool(options.tracker_mode)
 
         ### Victory Conditions ###
         self.required_population = {
@@ -84,7 +114,7 @@ class ParsedOptions:
             for name, amount in options.required_skyscrapers.value.items() if int(amount) > 0
         }
 
-        self.required_monuments = list()
+        self.required_monuments: list[tuple[str, Region]] = []
         for name in dict.fromkeys(options.required_monuments.value).keys():
             proper_name = name.replace("-", " ").title().replace("Worlds", "World's")
             if proper_name.startswith("Ow "):

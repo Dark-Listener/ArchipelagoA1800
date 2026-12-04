@@ -62,6 +62,7 @@ class A1800World(World):
     web = A1800Web()
     settings: ClassVar[A1800Settings]
     ut_can_gen_without_yaml = True
+    glitches_item_name = "Meta: Tracker Mode"
     tracker_world: ClassVar[dict[str, Any]] = {
         "map_page_folder": "tracker",
         "map_page_maps": "maps/maps.json",
@@ -87,6 +88,10 @@ class A1800World(World):
                 if opt is not None:
                     # You can also set .value directly but that won't work if you have OptionSets
                     setattr(self.options, key, opt.from_any(value))
+
+            tracker_mode_opt: Optional[Option[Any]] = getattr(self.options, "tracker_mode", None)
+            if tracker_mode_opt is not None:
+                setattr(self.options, "tracker_mode", tracker_mode_opt.from_any(True))
 
         self.A1800_DATA = A1800Data(self.options)
         self.LOCATIONS = Locations(self)

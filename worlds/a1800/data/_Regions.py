@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from typing import Optional, TYPE_CHECKING
 
 from ._Enums import ALL_REGIONS, DLC, Region, START_REGION
+from ._ParsedOptions import ParsedOptions
 from ._Requirement import A1800Requirement
 
 if TYPE_CHECKING:
@@ -59,6 +60,7 @@ class A1800Region:
 class Regions:
     def __init__(self, A1800_DATA: "A1800Data") -> None:
         self._A1800_DATA = A1800_DATA
+        parsed_options = self._A1800_DATA.get_parsed_options()
 
         global A1800_REGIONS
 
@@ -69,9 +71,19 @@ class Regions:
                 {self._A1800_DATA.make_requirement(name, region)
                  for name, region in entry_requirements},
                 {self._A1800_DATA.make_requirement(name, region) for name, region in build_requirements}
-            ) for region, (dlc, entry_requirements, build_requirements) in A1800_REGIONS.items() if dlc in self._A1800_DATA.get_parsed_options().enabled_dlcs
+            ) for region, (dlc, entry_requirements, build_requirements) in A1800_REGIONS.items() if dlc in parsed_options.enabled_dlcs
         }
         for a1800_region in self._a1800_regions.values():
+            if parsed_options.glitched_gameplay_logic == ParsedOptions.GlitchedLogic.TRACKER and parsed_options.tracker_mode:
+                a1800_region.build_requirements = {
+                    requirement if requirement.name != "Small Warehouse"
+                    else self._A1800_DATA.make_requirement("Tracker Mode", a1800_region.region)
+                    for requirement in a1800_region.build_requirements
+                }
+            elif parsed_options.glitched_gameplay_logic == ParsedOptions.GlitchedLogic.IN_LOGIC:
+                a1800_region.build_requirements = {
+                    requirement for requirement in a1800_region.build_requirements if requirement.name != "Small Warehouse"
+                }
             a1800_region.post_init(self._A1800_DATA)
 
         # Assure START_REGION has no requirements

@@ -76,4 +76,87 @@
   <ModOp Type="add" GUID="501378" Path="/Values/Notification/NotificationType/Values/SideNotification">
     <IsArchived>0</IsArchived>
   </ModOp>
+
+  <!-- Have Isabel Sarmento buy weapons in early game for consistency -->
+  <ModOp Type='add' GUID='29' Path='/Values/Trader/Progression/EndGame/PreferedGoods' 
+      Condition="!/Values/Trader/Progression/EndGame/PreferedGoods/Item[Product='1010221']">
+    <Item>
+      <Product>1010221</Product>
+      <PriceMultiplier>4</PriceMultiplier>
+      <ReputationMultiplier>2</ReputationMultiplier>
+    </Item>
+  </ModOp>
+
+  <!-- Shamelessly steal trader fixed from community bugfix mod, credits to Serp and everyone else involved -->
+  <!-- Only apply if community bugfix is not loaded -->
+  <Group Condition="!#Community_Patch">
+    <!-- New Horizon changes the offer from traders, so do not fix the vanilla offering if that mod is loaded -->
+    <Group Condition="!#NewHorizons">
+      <!-- Aluminium Fix for Sarmento (not offerend in EndGame, but before) -->
+      <!-- ProductionPerMinute in LateGame is 4, that is why I chose 5 in EndGame -->
+      <ModOp Type='add' GUID='29' Path='/Values/Trader/Progression/EndGame/OfferingGoods/Item[1]/GoodSets' 
+          Condition="!/Values/Trader/Progression/EndGame/OfferingGoods/Item[1]/GoodSets/Item[Good='838']">
+        <Item>
+          <Good>838</Good>
+        </Item>
+      </ModOp>
+      <ModOp Type='replace' GUID='29' 
+        Condition='/Values/Trader/Progression/EndGame/GoodsProduction/Item[Good="838"]'
+        Path='/Values/Trader/Progression/EndGame/GoodsProduction/Item[Good="838"]/ProductionPerMinute'>
+          <ProductionPerMinute>5</ProductionPerMinute>
+      </ModOp>
+      <ModOp Type='add' GUID='29' Path='/Values/Trader/Progression/EndGame/GoodsProduction'
+        Condition="!/Values/Trader/Progression/EndGame/GoodsProduction/Item[Good='838']">
+          <Item>
+            <Good>838</Good>
+            <ProductionPerMinute>5</ProductionPerMinute>
+          </Item>
+      </ModOp>
+      
+      
+      <!-- Bauxit Fix for Archibald (not offerend in EndGame, but before) -->
+      <!-- ProductionPerMinute in LateGame is 2, that is why I chose 3 in EndGame -->
+      <ModOp Type='add' GUID='45' Path='/Values/Trader/Progression/EndGame/OfferingGoods/Item[1]/GoodSets' 
+          Condition="!/Values/Trader/Progression/EndGame/OfferingGoods/Item[1]/GoodSets/Item[Good='836']">
+        <Item>
+          <Good>836</Good>
+        </Item>
+      </ModOp>
+      <ModOp Type='replace' GUID='45' 
+        Condition='/Values/Trader/Progression/EndGame/GoodsProduction/Item[Good="836"]'
+        Path='/Values/Trader/Progression/EndGame/GoodsProduction/Item[Good="836"]/ProductionPerMinute'>
+          <ProductionPerMinute>3</ProductionPerMinute>
+      </ModOp>
+      <ModOp Type='add' GUID='45' Path='/Values/Trader/Progression/EndGame/GoodsProduction'
+        Condition="!/Values/Trader/Progression/EndGame/GoodsProduction/Item[Good='836']">
+          <Item>
+            <Good>836</Good>
+            <ProductionPerMinute>3</ProductionPerMinute>
+          </Item>
+      </ModOp>
+    </Group>
+    
+    <!-- Archibald has ShipsForSale in EarlyGame/EarlyMidGame defined, but not ShipsForSaleAmount=1, while on MidGame it gets ShipsForSaleAmount=2 and ALL other ship traders have ShipsForSaleAmount=1 for these EarlyGames. So I consider this a bugfix -->
+    <!-- Using condition to make sure the value was not defined already by another mod, to not overwrite intential changes to other values from other mods -->
+    <ModOp Type="merge" GUID='45' Condition="/Values/Trader/Progression/EarlyGame[not(ShipsForSaleAmount)]" Path="/Values/Trader/Progression/EarlyGame">  
+      <ShipsForSaleAmount>1</ShipsForSaleAmount>
+    </ModOp>
+    <ModOp Type="merge" GUID='45' Condition="/Values/Trader/Progression/EarlyMidGame[not(ShipsForSaleAmount)]" Path="/Values/Trader/Progression/EarlyMidGame">  
+      <ShipsForSaleAmount>1</ShipsForSaleAmount>
+    </ModOp>
+    
+    <!-- add royal liner 102427 to ShipsForSale from Harlow, if it is in LateMidGame and not yet in later progresslevels -->
+    <ModOp Type="add" GUID='73' Path="/Values/Trader/Progression/LateGame/ShipsForSale" Condition="/Values/Trader/Progression[(LateMidGame/ShipsForSale/Item/ShipAsset='102427') and not(LateGame/ShipsForSale/Item/ShipAsset='102427')]">  
+      <Item>
+        <ShipAsset>102427</ShipAsset>
+        <Weight>1</Weight>
+      </Item>
+    </ModOp>
+    <ModOp Type="add" GUID='73' Path="/Values/Trader/Progression/EndGame/ShipsForSale" Condition="/Values/Trader/Progression[(LateMidGame/ShipsForSale/Item/ShipAsset='102427') and not(EndGame/ShipsForSale/Item/ShipAsset='102427')]">  
+      <Item>
+        <ShipAsset>102427</ShipAsset>
+        <Weight>1</Weight>
+      </Item>
+    </ModOp>
+  </Group>
 </ModOps>

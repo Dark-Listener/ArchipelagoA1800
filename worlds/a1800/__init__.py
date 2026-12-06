@@ -2,6 +2,7 @@ from typing import Any, ClassVar, Optional, cast
 from typing_extensions import override
 
 from BaseClasses import Item, MultiWorld, Tutorial
+from NetUtils import JSONMessagePart
 from Options import Option
 from worlds.AutoWorld import CollectionState, World, WebWorld
 from worlds.LauncherComponents import Component, components, Type, icon_paths
@@ -128,9 +129,13 @@ class A1800World(World):
                 "enable_progressive_unlocks",
                 "start_with_flagship",
                 "start_with_trading_post",
+                "enabled_npc_traders",
                 "required_street_for_settling",
                 "allow_hacienda_residences_upon_unlock",
                 "incident_difficulty",
+                "glitched_gameplay_logic",
+                "glitched_npc_trader_logic",
+                "glitched_item_logic",
                 "required_population",
                 "required_skyscrapers",
                 "required_monuments",
@@ -153,3 +158,61 @@ class A1800World(World):
     def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
         # Trigger a regen in UT
         return slot_data
+
+    def explain_rule(self, target_name: str, state: CollectionState) -> Optional[list[JSONMessagePart]]:
+        """/explain now also accepts item names and will tell you where to get event items."""
+
+        from Utils import get_intended_text
+        item_names = {data.name for data in self.ITEMS.item_data_list}
+        location_names = set(self.multiworld.regions.location_cache[self.player])
+        region_names = set(self.multiworld.regions.region_cache[self.player])
+        entrance_names = set(self.multiworld.regions.entrance_cache[self.player])
+        _, usable, response = get_intended_text(
+            target_name, item_names | location_names | region_names | entrance_names)
+        if not usable:
+            return [{"type": "text", "text": response}]
+
+        result, usable, response = get_intended_text(
+            target_name, item_names)
+        if not usable:
+            return None
+
+        item_data = next(data for data in self.ITEMS.item_data_list if data.name == result)
+        if item_data.is_event:
+            location_messages: list[JSONMessagePart] = []
+            glitched_location_messages: list[JSONMessagePart] = []
+            any_reachable = False
+            glitched = state.has(self.glitches_item_name, self.player)
+            for event_location in item_data.event_locations:
+                location = self.get_location(event_location)
+                reachable = location.can_reach(state)
+                message = JSONMessagePart({
+                    "type": "color",
+                    "color": "green" if reachable else "red",
+                    "text": f"- {event_location}\n"
+                })
+                if reachable:
+                    any_reachable = True
+
+                if (hasattr(location.access_rule, "item_dependencies") and any(
+                    name in item_dependency for item_dependency
+                    in location.access_rule.item_dependencies()  # pyright: ignore[reportFunctionMemberAccess]
+                        for name in [self.glitches_item_name, "Glitched", "Trader"])):
+                    glitched_location_messages.append(message)
+                else:
+                    location_messages.append(message)
+
+            if not any_reachable and not glitched and (self.options.glitched_gameplay_logic or self.options.glitched_npc_trader_logic or self.options.glitched_item_logic):
+                return None
+            print_glitched = (glitched or not any_reachable) and glitched_location_messages
+            messages = [JSONMessagePart(
+                {"type": "text", "text": "This event item can be found at the following locations:\n"})]
+            if print_glitched:
+                messages += [{"type": "text", "text": "Normal:\n"}]
+            messages += location_messages
+            if print_glitched:
+                messages += [{"type": "color", "color": "yellow", "text": "Glitched:\n"}] + glitched_location_messages
+            messages += [{"type": "text", "text": "Use /explain with any of those to find what you're missing."}]
+            return messages
+        else:
+            return [{"type": "text", "text": "Someone will have to find this item in the Archipelago Multiworld."}]

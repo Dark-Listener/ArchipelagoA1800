@@ -89,7 +89,7 @@ class Items:
     start_item_data_list: list[A1800ItemData]
     _unlock_item_data_list: list[A1800ItemData]
     _event_item_data_list: list[A1800ItemData]
-    _item_data_list: list[A1800ItemData]
+    item_data_list: list[A1800ItemData]
 
     def __init__(self, world: "A1800World") -> None:
         all_unlock_item_data = [item_data for item in world.A1800_DATA.get_unlock_locations()
@@ -102,7 +102,7 @@ class Items:
                                       if (item_data := _to_item_data(world, item))]
         self.start_item_data_list += [item_data for item_data in self._event_item_data_list if item_data.is_starting_item]
 
-        self._item_data_list = [
+        self.item_data_list = [
             *self._unlock_item_data_list,
             *self._event_item_data_list,
         ]
@@ -114,7 +114,7 @@ class Items:
     def create_itempool(self, world: "A1800World") -> list[Item]:
         itempool: list[Item] = []
 
-        for data in self._item_data_list:
+        for data in self.item_data_list:
             if data.is_event:
                 for location_name in data.event_locations:
                     item = create_item(world, data)

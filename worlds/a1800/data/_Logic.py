@@ -114,7 +114,7 @@ class Logic:
 
                     if UnlockType.FACTORY in unlock.type_:
                         new_requirements |= {self._A1800_DATA.make_requirement(
-                            name, region) for name, region in unlock.input}
+                            name, region, type) for name, region, type in unlock.input}
 
                     for event_location in self._A1800_DATA.find_event_locations(requirement.name, region=requirement.region):
                         if event_location.ap_location_name in location_requirements:
@@ -214,7 +214,7 @@ class Logic:
                 return {self._A1800_DATA.make_requirement(unlock.name, unlock.region)} | {self._A1800_DATA.make_requirement(name, unlock.region) for name in unlock.cost} | {self._A1800_DATA.make_requirement(name, region) for name, region in condition.requirements}
             case TriggerConditionType.FACTORY_PRODUCTIVITY:
                 unlock = next(self._A1800_DATA.find_unlocks(condition.unlock_name, condition.region))
-                return {self._A1800_DATA.make_requirement(unlock.name, unlock.region)} | {self._A1800_DATA.make_requirement(name, unlock.region) for name in unlock.cost | unlock.maintenance | {name for name, _ in unlock.input}}
+                return {self._A1800_DATA.make_requirement(unlock.name, unlock.region)} | {self._A1800_DATA.make_requirement(name, unlock.region) for name in unlock.cost | unlock.maintenance | {name for name, _, _ in unlock.input}}
             case TriggerConditionType.ACTIVE_DLC:
                 assert False, "TriggerConditionType ACTIVE_DLC should never be used for unlocks"
 
@@ -229,7 +229,8 @@ class Logic:
             new_requirements |= {self._A1800_DATA.make_requirement(name, unlock.region) for name in unlock.cost}
 
         if UnlockType.FACTORY in unlock.type_:
-            new_requirements |= {self._A1800_DATA.make_requirement(name, region) for name, region in unlock.input}
+            new_requirements |= {self._A1800_DATA.make_requirement(
+                name, region, type) for name, region, type in unlock.input}
 
         is_upgrade = UnlockType.UPGRADE in unlock.type_
         current_unlock = unlock

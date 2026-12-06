@@ -18,10 +18,6 @@ class A1800Requirement:
 
     def post_init(self, A1800_DATA: "A1800Data") -> None:
         if self.type == RequirementType.NONE:
-            if self.name.startswith("#UNLOCK#"):
-                object.__setattr__(self, "name", self.name.removeprefix("#UNLOCK#"))
-                object.__setattr__(self, "type", RequirementType.UNLOCK)
-        if self.type == RequirementType.NONE:
             if next(A1800_DATA.find_products(self.name), None):
                 object.__setattr__(self, "type", RequirementType.PRODUCT)
             elif next(A1800_DATA.find_unlocks(self.name), None):
@@ -51,8 +47,8 @@ class A1800Requirement:
 def make_requirement(
         A1800_DATA: "A1800Data",
         name: str, region: Region,
-        amount: int = 1,
         type: RequirementType = RequirementType.NONE,
+        amount: int = 1,
 ) -> A1800Requirement:
     a1800_requirement = A1800Requirement(name, region, amount=amount, type=type)
     a1800_requirement.post_init(A1800_DATA)

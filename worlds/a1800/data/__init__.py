@@ -147,8 +147,8 @@ class A1800Data:
         self,
         name: str,
         region: Region,
+        type: RequirementType = RequirementType.NONE,
         amount: int = 1,
-        type: RequirementType = RequirementType.NONE
     ) -> A1800Requirement:
         return make_requirement(self, name, region, amount=amount, type=type)
 

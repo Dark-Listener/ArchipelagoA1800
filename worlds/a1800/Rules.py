@@ -67,7 +67,7 @@ def _create_rule(world: "A1800World", data: Iterable[A1800Requirement] | Trigger
                 return _create_rule(world, {world.A1800_DATA.make_requirement(unlock.name, unlock.region)} | {world.A1800_DATA.make_requirement(name, unlock.region) for name in unlock.cost} | {world.A1800_DATA.make_requirement(name, region) for name, region in condition.requirements})
             case TriggerConditionType.FACTORY_PRODUCTIVITY:
                 unlock = next(world.A1800_DATA.find_unlocks(condition.unlock_name, condition.region))
-                return _create_rule(world, {world.A1800_DATA.make_requirement(unlock.name, unlock.region)} | {world.A1800_DATA.make_requirement(name, unlock.region) for name in unlock.cost | unlock.maintenance | {name for name, _ in unlock.input}})
+                return _create_rule(world, {world.A1800_DATA.make_requirement(unlock.name, unlock.region)} | {world.A1800_DATA.make_requirement(name, unlock.region) for name in unlock.cost | unlock.maintenance | {name for name, _, _ in unlock.input}})
             case TriggerConditionType.ACTIVE_DLC:
                 assert False, "TriggerConditionType ACTIVE_DLC should never be used for rules"
     else:

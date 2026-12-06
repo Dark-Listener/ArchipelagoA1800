@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from copy import deepcopy
 from typing import ClassVar, Iterator, Optional, TYPE_CHECKING
 
-from ._Enums import ALL_REGIONS, DLC, NO_REGION, Region, Session, TriggerConditionType, UnlockType
+from ._Enums import ALL_REGIONS, DLC, NO_REGION, Region, RequirementType, Session, TriggerConditionType, UnlockType
 from ._Guid import get_next_anno_guid_static, RECIPE_GUIDS
 from ._ParsedOptions import ParsedOptions
 from ._TriggerCondition import TriggerCondition
@@ -63,7 +63,7 @@ class A1800Unlock:
     condition: TriggerCondition
     cost: set[str]
     maintenance: set[str]
-    input: set[tuple[str, Region]]
+    input: set[tuple[str, Region, RequirementType]]
     output: set[str]
     unlock_chain: set[tuple[str, Region]]
     previous_building: str
@@ -99,7 +99,8 @@ class A1800Unlock:
         condition: TriggerCondition = TriggerCondition.TRUE(),
         cost: str | set[str] = set(),
         maintenance: str | set[str] = set(),
-        input: str | tuple[str, Region] | set[str | tuple[str, Region]] = set(),
+        input: str | tuple[str, Region] | tuple[str, Region, RequirementType] | set[str |
+                                                                                    tuple[str, Region] | tuple[str, Region, RequirementType]] = set(),
         output: str | set[str] = set(),
         unlock_chain: str | tuple[str, Region] | set[str | tuple[str, Region]] = set(),
         previous_building: str = "",
@@ -129,8 +130,8 @@ class A1800Unlock:
         self.condition = condition
         self.cost = {cost} if isinstance(cost, str) else cost
         self.maintenance = {maintenance} if isinstance(maintenance, str) else maintenance
-        self.input = {(in_val, self.region) if isinstance(in_val, str) else in_val for in_val in (
-            input if isinstance(input, set) else {input})}
+        self.input = {(in_val, self.region, RequirementType.NONE) if isinstance(in_val, str) else (
+            in_val[0], in_val[1], RequirementType.NONE) if len(in_val) == 2 else in_val for in_val in (input if isinstance(input, set) else {input})}
         self.output = {output} if isinstance(output, str) else output
         self.unlock_chain = {(chain, self.region) if isinstance(chain, str) else chain for chain in (
             unlock_chain if isinstance(unlock_chain, set) else {unlock_chain})}
@@ -1177,7 +1178,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     A1800Unlock("Arctic Nate Crafting", DLC.THE_PASSAGE, Region.AR,
-                input={"#UNLOCK#Boreas"}, output="Nate Crafting",
+                input="Boreas", output="Nate Crafting",
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     # Unlock
@@ -3481,10 +3482,10 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     ### SEEDS_OF_CHANGE                                                                                          ###
     ################################################################################################################
     A1800Unlock("Settle NW with Hacienda Paving", DLC.SEEDS_OF_CHANGE, Region.NW,
-                input={"Glitched Gameplay Logic", "#UNLOCK#Hacienda", "Hacienda Paving"},
+                input={"Glitched Gameplay Logic", ("Hacienda", Region.NW, RequirementType.UNLOCK), "Hacienda Paving"},
                 output="Road Network", type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
     A1800Unlock("Settle NW with Hacienda Pathway", DLC.SEEDS_OF_CHANGE, Region.NW,
-                input={"Glitched Gameplay Logic", "#UNLOCK#Hacienda", "Hacienda Pathway"},
+                input={"Glitched Gameplay Logic", ("Hacienda", Region.NW, RequirementType.UNLOCK), "Hacienda Pathway"},
                 output="Road Network", type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
     A1800Unlock("Hacienda Jornaleros Quarters unlocked with a single regular Jornalero", DLC.NEW_WORLD_RISING, Region.NW,
                 input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Bricks", "Hacienda",
@@ -3814,7 +3815,7 @@ class Unlocks:
                 if unlock.name == "Hacienda" and unlock.region in Region.NW:
                     unlock.ap_region = Region.OW
                 if unlock.name in ["Hacienda Paving", "Hacienda Pathway"] and unlock.region in Region.NW:
-                    unlock.input = {("Hacienda", Region.NW)}
+                    unlock.input = {("Hacienda", Region.NW, RequirementType.NONE)}
                     unlock.output = {"Road Network"}
                     unlock.ap_region = Region.OW
                     unlock.type_ = UnlockType.BUILDING | UnlockType.FACTORY
@@ -3822,14 +3823,14 @@ class Unlocks:
         if DLC.SEEDS_OF_CHANGE in parsed_options.enabled_dlcs and parsed_options.allow_hacienda_residences_upon_unlock:
             for unlock in self._a1800_unlocks:
                 if unlock.name == "Hacienda Jornalero Quarters" and unlock.region in Region.NW:
-                    unlock.input.remove(("Jornaleros", Region.NW))
+                    unlock.input.remove(("Jornaleros", Region.NW, RequirementType.NONE))
                 if unlock.name == "Hacienda Obrera Quarters" and unlock.region in Region.NW:
-                    unlock.input.remove(("Obreros", Region.NW))
+                    unlock.input.remove(("Obreros", Region.NW, RequirementType.NONE))
 
         if (DLC.SEEDS_OF_CHANGE | DLC.NEW_WORLD_RISING) in parsed_options.enabled_dlcs and parsed_options.allow_hacienda_residences_upon_unlock:
             for unlock in self._a1800_unlocks:
                 if unlock.name == "Hacienda Artista Quarters" and unlock.region in Region.NW:
-                    unlock.input.remove(("Artistas", Region.NW))
+                    unlock.input.remove(("Artistas", Region.NW, RequirementType.NONE))
                     break
 
         if DLC.THE_PASSAGE | DLC.EMPIRE_OF_THE_SKIES in parsed_options.enabled_dlcs:
@@ -3937,13 +3938,10 @@ class Unlocks:
                 assert next(self._A1800_DATA.find_products(maintenance, unlock.region), None), \
                     f"Unlock {unlock} references non-existent maintenance {maintenance}"
 
-            for name, region in unlock.input:
-                verify_name = name
-                if verify_name.startswith("#UNLOCK#"):
-                    verify_name = verify_name.removeprefix("#UNLOCK#")
-                assert next(self._A1800_DATA.find_products(verify_name, region), None) or \
-                    next(self.find_unlocks(verify_name, region), None), \
-                    f"Unlock {unlock} references non-existent input {verify_name}"
+            for name, region, _ in unlock.input:
+                assert next(self._A1800_DATA.find_products(name, region), None) or \
+                    next(self.find_unlocks(name, region), None), \
+                    f"Unlock {unlock} references non-existent input {name}"
 
             for output in unlock.output:
                 assert next(self._A1800_DATA.find_products(output, unlock.region), None), \

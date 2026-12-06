@@ -241,7 +241,8 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     ################################################################################################################
     # Meta
     A1800Unlock("Starting Goods", DLC.VANILLA, Region.OW,  # Resolves circular dependency at game start
-                output={"Road Network", "Wood", "Timber", "Market", "Farmers"}, type_=UnlockType.META | UnlockType.FACTORY),
+                output={"Road Network", "Ware Network", "Wood", "Timber", "Market", "Farmers"},
+                type_=UnlockType.META | UnlockType.FACTORY),
 
     A1800Unlock("Flagship Start", DLC.VANILLA, Region.OW,
                 input="Flagship",
@@ -289,9 +290,6 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     # Building
     A1800Unlock("Small Trading Post", DLC.VANILLA, Region.OW, [1010517, 1010540], [],
                 TriggerCondition.SESSION_ENTER(Session.OW), {"Timber", "Steel Beams"}, progressive_group="Trading Post", progressive_tier=1, is_useful=True),
-
-    A1800Unlock("Small Warehouse", DLC.VANILLA, Region.OW, 1010371, (130040, [], 130248),
-                TriggerCondition.SESSION_ENTER(Session.OW), "Timber", progressive_group="Warehouse", progressive_tier=1),
 
     A1800Unlock("Trade Union", DLC.VANILLA, Region.OW, 1010516, (1010516, [], 130252),
                 TriggerCondition.POPULATION("Workers", Region.OW, 1), {"Timber", "Bricks"}, is_useful=True),
@@ -342,9 +340,6 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     A1800Unlock("Small Trading Post", DLC.VANILLA, Region.NW, [101290, 101293], [],
                 TriggerCondition.SESSION_ENTER(Session.OW), {"Timber", "Steel Beams"}, progressive_group="Trading Post", progressive_tier=1, is_useful=True),
 
-    A1800Unlock("Small Warehouse", DLC.VANILLA, Region.NW, 101323, (130095, [], 130236),
-                TriggerCondition.SESSION_ENTER(Session.NW), "Timber", progressive_group="Warehouse", progressive_tier=1),
-
     A1800Unlock("Trade Union", DLC.VANILLA, Region.NW, 101284, (101284, 130236, 130237),
                 TriggerCondition.POPULATION("Jornaleros", Region.NW, 50), {"Timber", "Bricks"}, is_useful=True),
 
@@ -387,6 +382,10 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     # Building, Factory
     A1800Unlock("Dirt Road", DLC.VANILLA, Region.OW, 1000178, (1000178, [], 130248),
                 TriggerCondition.SESSION_ENTER(Session.OW), output="Road Network", type_=UnlockType.BUILDING | UnlockType.FACTORY),
+
+    A1800Unlock("Small Warehouse", DLC.VANILLA, Region.OW, 1010371, (130040, [], 130248),
+                TriggerCondition.SESSION_ENTER(Session.OW), "Timber", output="Ware Network",
+                progressive_group="Warehouse", progressive_tier=1),
 
     A1800Unlock("Lumberjack's Hut", DLC.VANILLA, Region.OW, 1010266, (140029, [], 130248),
                 TriggerCondition.SESSION_ENTER(Session.OW), set(), "Farmers", set(), "Wood", "Timber"),
@@ -794,6 +793,10 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     A1800Unlock("Dirt Road", DLC.VANILLA, Region.NW, 101308, (101308, [], 130236),
                 TriggerCondition.SESSION_ENTER(Session.NW), output="Road Network", type_=UnlockType.BUILDING | UnlockType.FACTORY, ap_region=Region.OW),
 
+    A1800Unlock("Small Warehouse", DLC.VANILLA, Region.NW, 101323, (130095, [], 130236),
+                TriggerCondition.SESSION_ENTER(Session.NW), "Timber", output="Ware Network",
+                progressive_group="Warehouse", progressive_tier=1, ap_region=Region.OW),
+
     A1800Unlock("Lumberjack's Hut", DLC.VANILLA, Region.NW, 101260, (130093, [], 130236),
                 TriggerCondition.SESSION_ENTER(Session.NW), set(), "Jornaleros", set(), "Wood", "Timber"),
 
@@ -1194,9 +1197,6 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 TriggerCondition.SESSION_ENTER(Session.OW), {"Timber", "Steel Beams"},
                 progressive_group="Sky Trading Post", progressive_tier=1),
 
-    A1800Unlock("Small Warehouse", DLC.THE_PASSAGE, Region.AR, 112656, (112716, [], 112644),
-                TriggerCondition.SESSION_ENTER(Session.AR), "Timber", progressive_group="Warehouse", progressive_tier=1),
-
     A1800Unlock("Cannon Tower", DLC.THE_PASSAGE, Region.AR, 112671, (112671, [], 112648),
                 TriggerCondition.POPULATION("Technicians", Region.AR, 1), {"Timber", "Steel Beams", "Weapons"}),
 
@@ -1214,6 +1214,10 @@ A1800_UNLOCKS: list[A1800Unlock] = [
 
     A1800Unlock("Road", DLC.THE_PASSAGE, Region.AR, 112113, (112113, [], 112644),
                 TriggerCondition.SESSION_ENTER(Session.AR), output="Road Network", type_=UnlockType.BUILDING | UnlockType.FACTORY, ap_region=Region.OW),
+
+    A1800Unlock("Small Warehouse", DLC.THE_PASSAGE, Region.AR, 112656, (112716, [], 112644),
+                TriggerCondition.SESSION_ENTER(Session.AR), "Timber", output="Ware Network",
+                progressive_group="Warehouse", progressive_tier=1, ap_region=Region.OW),
 
     A1800Unlock("Charcoal Kiln", DLC.THE_PASSAGE, Region.AR, 114705, (112715, [], 112644),
                 TriggerCondition.SESSION_ENTER(Session.AR), "Timber", "Explorers", set(), "Coal", "Heater"),
@@ -1495,10 +1499,6 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 TriggerCondition.SESSION_ENTER(Session.OW), {"Wanza Timber", "Mud Bricks"},
                 progressive_group="Trading Post", progressive_tier=1, is_useful=True),
 
-    A1800Unlock("Small Warehouse", DLC.LAND_OF_LIONS, Region.EN, 114509, (114509, [], 114331),
-                TriggerCondition.SESSION_ENTER(Session.EN), "Wanza Timber",
-                progressive_group="Warehouse", progressive_tier=1),
-
     A1800Unlock("Quay", DLC.LAND_OF_LIONS, Region.EN, 117729, (117918, 114332, 114333),
                 TriggerCondition.POPULATION("Shepherds", Region.EN, 150), "Wanza Timber"),
 
@@ -1581,6 +1581,10 @@ A1800_UNLOCKS: list[A1800Unlock] = [
 
     A1800Unlock("Desert Road", DLC.LAND_OF_LIONS, Region.EN, 114523, (114523, [], 114331),
                 TriggerCondition.SESSION_ENTER(Session.EN), output="Road Network", type_=UnlockType.BUILDING | UnlockType.FACTORY, ap_region=Region.OW),
+
+    A1800Unlock("Small Warehouse", DLC.LAND_OF_LIONS, Region.EN, 114509, (114509, [], 114331),
+                TriggerCondition.SESSION_ENTER(Session.EN), "Wanza Timber", output="Ware Network",
+                progressive_group="Warehouse", progressive_tier=1, ap_region=Region.OW),
 
     A1800Unlock("Canal", DLC.LAND_OF_LIONS, Region.EN, [112842, 117786], (117783, [], 114331),
                 TriggerCondition.SESSION_ENTER(Session.EN), output="Canal System", unlock_chain="Irrigation"),
@@ -3245,7 +3249,10 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     A1800Unlock("Skip Incident Buildings", DLC.VANILLA, Region.NW,
                 input="Glitched Gameplay Logic", output={"Fire Protection", "Riot Control", "Healthcare"},
                 type_=UnlockType.META | UnlockType.FACTORY),
-    A1800Unlock("Settle NW with Paved Street", DLC.VANILLA, Region.NW,
+    A1800Unlock("Settle the New World without Warehouse", DLC.VANILLA, Region.NW,
+                input={"Glitched Gameplay Logic"}, output="Ware Network",
+                type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
+    A1800Unlock("Settle the New World with Paved Street", DLC.VANILLA, Region.NW,
                 input={"Glitched Gameplay Logic", "Paved Street"}, output="Road Network",
                 type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
     A1800Unlock("Jornaleros with Fried Plantains instead of Market", DLC.VANILLA, Region.NW,
@@ -3392,6 +3399,9 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     A1800Unlock("Skip Incident Buildings", DLC.THE_PASSAGE, Region.AR,
                 input="Glitched Gameplay Logic", output={"Fire Protection", "Healthcare"},
                 type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Settle The Arctic without Warehouse", DLC.THE_PASSAGE, Region.AR,
+                input={"Glitched Gameplay Logic"}, output="Ware Network",
+                type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
     A1800Unlock("Explorers without Heat", DLC.THE_PASSAGE, Region.AR,
                 input={"Glitched Gameplay Logic", "Explorer Shelter", "Timber", "Canteen"}, output="Explorers",
                 type_=UnlockType.META | UnlockType.FACTORY),
@@ -3422,6 +3432,9 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     A1800Unlock("Skip Incident Buildings", DLC.LAND_OF_LIONS, Region.EN,
                 input="Glitched Gameplay Logic", output={"Fire Protection", "Riot Control", "Healthcare"},
                 type_=UnlockType.META | UnlockType.FACTORY),
+    A1800Unlock("Settle Enbesa without Warehouse", DLC.LAND_OF_LIONS, Region.EN,
+                input={"Glitched Gameplay Logic"}, output="Ware Network",
+                type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
     A1800Unlock("Jornaleros with Teff instead of Market", DLC.LAND_OF_LIONS, Region.NW,
                 input={"Glitched Gameplay Logic", "Jornalero Residence", "Timber", "Teff"}, output="Jornaleros",
                 type_=UnlockType.META | UnlockType.FACTORY),
@@ -3481,10 +3494,10 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     ################################################################################################################
     ### SEEDS_OF_CHANGE                                                                                          ###
     ################################################################################################################
-    A1800Unlock("Settle NW with Hacienda Paving", DLC.SEEDS_OF_CHANGE, Region.NW,
+    A1800Unlock("Settle the New World with Hacienda Paving", DLC.SEEDS_OF_CHANGE, Region.NW,
                 input={"Glitched Gameplay Logic", ("Hacienda", Region.NW, RequirementType.UNLOCK), "Hacienda Paving"},
                 output="Road Network", type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
-    A1800Unlock("Settle NW with Hacienda Pathway", DLC.SEEDS_OF_CHANGE, Region.NW,
+    A1800Unlock("Settle the New World with Hacienda Pathway", DLC.SEEDS_OF_CHANGE, Region.NW,
                 input={"Glitched Gameplay Logic", ("Hacienda", Region.NW, RequirementType.UNLOCK), "Hacienda Pathway"},
                 output="Road Network", type_=UnlockType.META | UnlockType.FACTORY, ap_region=Region.OW),
     A1800Unlock("Hacienda Jornaleros Quarters unlocked with a single regular Jornalero", DLC.NEW_WORLD_RISING, Region.NW,

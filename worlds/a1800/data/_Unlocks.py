@@ -64,7 +64,7 @@ class A1800Unlock:
     cost: set[str]
     maintenance: set[str]
     input: set[tuple[str, Region]]
-    output: set[tuple[str, Region]]
+    output: set[str]
     unlock_chain: set[tuple[str, Region]]
     previous_building: str
     consumption: set[str]
@@ -100,7 +100,7 @@ class A1800Unlock:
         cost: str | set[str] = set(),
         maintenance: str | set[str] = set(),
         input: str | tuple[str, Region] | set[str | tuple[str, Region]] = set(),
-        output: str | tuple[str, Region] | set[str | tuple[str, Region]] = set(),
+        output: str | set[str] = set(),
         unlock_chain: str | tuple[str, Region] | set[str | tuple[str, Region]] = set(),
         previous_building: str = "",
         consumption: str | set[str] = set(),
@@ -131,8 +131,7 @@ class A1800Unlock:
         self.maintenance = {maintenance} if isinstance(maintenance, str) else maintenance
         self.input = {(in_val, self.region) if isinstance(in_val, str) else in_val for in_val in (
             input if isinstance(input, set) else {input})}
-        self.output = {(out_val, self.region) if isinstance(out_val, str) else out_val for out_val in (
-            output if isinstance(output, set) else {output})}
+        self.output = {output} if isinstance(output, str) else output
         self.unlock_chain = {(chain, self.region) if isinstance(chain, str) else chain for chain in (
             unlock_chain if isinstance(unlock_chain, set) else {unlock_chain})}
         self.previous_building = previous_building
@@ -191,8 +190,8 @@ class A1800Unlock:
                     self.unlock_guids.append(chain_guid)
 
         if UnlockType.FACTORY in self.type_:
-            for name, region in self.output:
-                output_guid = next(A1800_DATA.find_products(name, region)).guid
+            for name in self.output:
+                output_guid = next(A1800_DATA.find_products(name, self.region)).guid
                 if output_guid and not output_guid in self.unlock_guids:
                     self.unlock_guids.append(output_guid)
 
@@ -244,16 +243,16 @@ A1800_UNLOCKS: list[A1800Unlock] = [
                 output={"Road Network", "Wood", "Timber", "Market", "Farmers"}, type_=UnlockType.META | UnlockType.FACTORY),
 
     A1800Unlock("Flagship Start", DLC.VANILLA, Region.OW,
-                input={"Flagship"},
+                input="Flagship",
                 output={"Initial Settling", "Seafaring", "Low-Volume Trade"},
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     A1800Unlock("Flagship Start with Fish", DLC.VANILLA, Region.OW,
-                input={"Flagship", "Fish"}, output={"Expeditions: Level 1"},
+                input={"Flagship", "Fish"}, output="Expeditions: Level 1",
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     A1800Unlock("Flagship Start with Fish and Work Clothes", DLC.VANILLA, Region.OW,
-                input={"Flagship", "Fish", "Work Clothes"}, output={"Expeditions: Level 2"},
+                input={"Flagship", "Fish", "Work Clothes"}, output="Expeditions: Level 2",
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     A1800Unlock("Trading Post Materials and Seafaring", DLC.VANILLA, Region.OW | Region.NW,
@@ -1116,7 +1115,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
 
     A1800Unlock("Oil Tanker", DLC.VANILLA, ALL_REGIONS, 100853, (100853, 5329, 141042),
                 TriggerCondition.UNLOCK("Oil Power Plant", Region.OW),
-                input={"Steam Ships", "Steel Beams", "Steam Motors"}, output={"Oil Transport"}, ap_region=Region.OW),
+                input={"Steam Ships", "Steel Beams", "Steam Motors"}, output="Oil Transport", ap_region=Region.OW),
 
     A1800Unlock("Cargo Ship", DLC.VANILLA, ALL_REGIONS, 1010062, (1010062, 5329, 141007),
                 TriggerCondition.UNLOCK("Steam Shipyard", Region.OW),
@@ -1175,6 +1174,10 @@ A1800_UNLOCKS: list[A1800Unlock] = [
 
     A1800Unlock("High-Volume Transport and Pier", DLC.THE_PASSAGE, Region.AR,
                 input={"High-Volume Transport", "Pier"}, output="High-Volume Trade",
+                type_=UnlockType.META | UnlockType.FACTORY),
+
+    A1800Unlock("Arctic Nate Crafting", DLC.THE_PASSAGE, Region.AR,
+                input={"#UNLOCK#Boreas"}, output="Nate Crafting",
                 type_=UnlockType.META | UnlockType.FACTORY),
 
     # Unlock
@@ -1377,7 +1380,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     A1800Unlock("Boreas", DLC.THE_PASSAGE, ALL_REGIONS, 114166, (114166, [], 112651),
                 TriggerCondition.POPULATION("Technicians", Region.AR, 750),
                 input={"Arctic Airships", "Timber", "Sails", "Steam Motors"},
-                output={("Aviation", Region.OW), ("Low-Volume Trade", Region.OW), ("Medium-Volume Transport", Region.OW), ("Nate Crafting", Region.AR)}, ap_region=Region.OW),
+                output={"Aviation", "Low-Volume Trade", "Medium-Volume Transport"}, ap_region=Region.OW),
 
     A1800Unlock("Blue Flamethrower Monitor", DLC.THE_PASSAGE, ALL_REGIONS, 1537, (1537, 5338, 1789),
                 TriggerCondition.ALL(TriggerCondition.POPULATION("Technicians", Region.AR, 750),
@@ -1855,7 +1858,7 @@ A1800_UNLOCKS: list[A1800Unlock] = [
     # Building, Factory
     A1800Unlock("Docklands Main Wharf", DLC.DOCKLANDS, Region.OW, 601470, (601470, 132138, 132202),
                 TriggerCondition.POPULATION("Artisans", Region.OW, 250),
-                {"Timber", "Bricks", "Steel Beams", "Windows"}, output=set[str | tuple[str, Region]]({
+                {"Timber", "Bricks", "Steel Beams", "Windows"}, output=set[str]({
                     "Docklands", "Medium Storage", "Large Storage", "Grand Storage"
                 }) | {
                     # Tattershire Farms
@@ -3729,9 +3732,9 @@ class Unlocks:
         for unlock in self._a1800_unlocks:
             unlock.condition = self._clean_dlc_condition(enabled_dlcs, unlock.condition)
 
-            missing_outputs: set[tuple[str, Region]] = set()
+            missing_outputs: set[str] = set()
             for output in unlock.output:
-                if not next(self._A1800_DATA.find_products(output[0], output[1]), None):
+                if not next(self._A1800_DATA.find_products(output, unlock.region), None):
                     missing_outputs.add(output)
             if missing_outputs:
                 unlock.output -= missing_outputs
@@ -3789,7 +3792,7 @@ class Unlocks:
         if parsed_options.start_with_flagship:
             for unlock in self._a1800_unlocks:
                 if unlock.name == "Starting Goods":
-                    unlock.output.add(("Flagship", Region.OW))
+                    unlock.output.add("Flagship")
 
         if not parsed_options.start_with_trading_post:
             for unlock in self._a1800_unlocks:
@@ -3801,7 +3804,7 @@ class Unlocks:
         if parsed_options.paved_street_for_settling:
             for unlock in self._a1800_unlocks:
                 if unlock.name == "Paved Street" and unlock.region in Region.NW:
-                    unlock.output = {("Road Network", Region.NW)}
+                    unlock.output = {"Road Network"}
                     unlock.ap_region = Region.OW
                     unlock.type_ = UnlockType.BUILDING | UnlockType.FACTORY
                     break
@@ -3812,7 +3815,7 @@ class Unlocks:
                     unlock.ap_region = Region.OW
                 if unlock.name in ["Hacienda Paving", "Hacienda Pathway"] and unlock.region in Region.NW:
                     unlock.input = {("Hacienda", Region.NW)}
-                    unlock.output = {("Road Network", Region.NW)}
+                    unlock.output = {"Road Network"}
                     unlock.ap_region = Region.OW
                     unlock.type_ = UnlockType.BUILDING | UnlockType.FACTORY
 
@@ -3837,13 +3840,13 @@ class Unlocks:
                     unlock.lock_guids.append((4532, [], [4535]))
                     unlock.dlc = {DLC.THE_PASSAGE | DLC.EMPIRE_OF_THE_SKIES}
                     unlock.maintenance.add("Explorers")
-                    unlock.output.add(("Local Mail", Region.AR))
+                    unlock.output.add("Local Mail")
                     break
 
         if DLC.DOCKLANDS in parsed_options.enabled_dlcs and not parsed_options.enable_docklands_logic:
             for unlock in self._a1800_unlocks:
                 if unlock.name == "Docklands Main Wharf" and unlock.region == Region.OW:
-                    unlock.output = {("Docklands", Region.OW)}
+                    unlock.output = {"Docklands"}
 
         if parsed_options.incident_difficulty == ParsedOptions.IncidentDifficulty.BRUTAL:
             for unlock in self._a1800_unlocks:
@@ -3942,9 +3945,9 @@ class Unlocks:
                     next(self.find_unlocks(verify_name, region), None), \
                     f"Unlock {unlock} references non-existent input {verify_name}"
 
-            for name, region in unlock.output:
-                assert next(self._A1800_DATA.find_products(name, region), None), \
-                    f"Unlock {unlock} references non-existent output {name}"
+            for output in unlock.output:
+                assert next(self._A1800_DATA.find_products(output, unlock.region), None), \
+                    f"Unlock {unlock} references non-existent output {output}"
 
             for chain, region in unlock.unlock_chain:
                 assert next(self._A1800_DATA.find_chains(chain, unlock.name, unlock.region, region), None), \

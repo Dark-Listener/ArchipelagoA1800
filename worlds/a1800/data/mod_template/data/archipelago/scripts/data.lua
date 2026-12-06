@@ -27,3 +27,11 @@ g_guids_by_ap_code = {
     },
 {% endfor %}
 }
+
+g_meta_product_receive_guids = {
+{% for name, guid in meta_products_by_name.items() %}
+{% if "int_receive_" in name %}
+    {{ guid }},
+{% endif %}
+{% endfor %}
+}

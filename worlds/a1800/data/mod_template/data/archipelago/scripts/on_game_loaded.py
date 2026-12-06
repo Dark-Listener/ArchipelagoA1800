@@ -34,6 +34,7 @@ try:
     from data import g_location_data_by_guid, g_item_data_by_guid, g_settled_region_by_guid, GUIDS_BY_AP_CODE
 
     g_victory = False
+    g_request_reset_progressives = True
 
     try:
         g_anno_server.close()

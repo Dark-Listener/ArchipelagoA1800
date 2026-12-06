@@ -25,6 +25,7 @@ class AnnoServer(RCONMMapServer):
             mmap(self._ap_receive_item_args_file_obj.fileno(), length=0))
 
         self.register_handler("/ap-sync", _handle_ap_sync)
+        self.register_handler("/ap-reset-progressives", _handle_ap_reset_progressives)
         self.register_handler("/ap-receive-item", _handle_ap_receive_item)
 
         self.env["console"].startScript(str(self.script_path / "ap_sync.lua"))
@@ -64,12 +65,20 @@ def _handle_ap_sync(server: RCONMMapServer, packet: RCONPacket, _body: str) -> N
         "slot_name": server.slot_name,
         "seed_name": server.seed_name,
         "mod_version": server.mod_version,
+        "request_reset_progressives": server.env["g_request_reset_progressives"],
         "locations_checked": list(locations_checked),
         "hints_found": list(hints_found),
         "victory": server.env["g_victory"],
     }  # type: dict[str, Any] # pyright: ignore[reportTypeCommentUsage]
 
     server.send_message(packet.id, RCONPacket.SERVERDATA_RESPONSE_VALUE, json.dumps(data))
+
+
+def _handle_ap_reset_progressives(server: RCONMMapServer, _packet: RCONPacket, _body: str) -> None:
+    assert isinstance(server, AnnoServer)
+
+    server.env["console"].startScript(str(server.script_path / "ap_reset_progressives.lua"))
+    server.env["g_request_reset_progressives"] = False
 
 
 def _handle_ap_receive_item(server: RCONMMapServer, _packet: RCONPacket, body: str) -> None:

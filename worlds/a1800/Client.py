@@ -28,7 +28,8 @@ MAX_ITEMS_SENT = 800
 
 try:
     from worlds.tracker.TrackerClient import TrackerGameContext  # pyright: ignore[reportAssignmentType]
-    from worlds.tracker.TrackerClient import TrackerCommandProcessor as ClientCommandProcessor, UT_VERSION
+    from worlds.tracker.TrackerClient import TrackerCommandProcessor  # pyright: ignore[reportAssignmentType]
+    from worlds.tracker.TrackerClient import UT_VERSION
 
     tracker_loaded = True
 except ModuleNotFoundError as e:
@@ -37,7 +38,7 @@ except ModuleNotFoundError as e:
 
     from CommonClient import CommonContext, ClientCommandProcessor
 
-    class TrackerGameContextMixin:
+    class _TrackerGameContextMixin:
         """Expecting the TrackerGameContext to have these methods."""
 
         def make_gui(self) -> "type[kvui.GameManager]":
@@ -46,8 +47,19 @@ except ModuleNotFoundError as e:
         def run_generator(self):
             ...
 
-    class TrackerGameContext(CommonContext, TrackerGameContextMixin):
+    class TrackerGameContext(CommonContext, _TrackerGameContextMixin):
         pass
+
+    class TrackerCommandProcessor(ClientCommandProcessor):
+        pass
+
+
+class A1800CommandProcessor(TrackerCommandProcessor):
+    ctx: A1800Context
+
+    def _cmd_resync(self) -> None:
+        """Manually trigger a resync, sending all items to Anno 1800 again."""
+        self.ctx.resync = True
 
 
 class A1800Context(TrackerGameContext):
@@ -63,11 +75,12 @@ class A1800Context(TrackerGameContext):
         ERROR_AUTH_MISMATCH = auto()
         CONNECTED = auto()
 
-    command_processor = ClientCommandProcessor
+    command_processor = A1800CommandProcessor
     game = "Anno 1800"
     items_handling = 0b111  # full remote
     mod_version: Version = Version(0, 0, 0)
     tags = {"AP"}
+    resync = True
     state: State = State.INIT
 
     def __init__(self, server_address: Optional[str], password: Optional[str]):
@@ -221,6 +234,19 @@ class A1800Context(TrackerGameContext):
         while error_popup and error_popup._is_open:  # type: ignore
             await asyncio.sleep(0.1)
 
+    def send_command(self, command: str, timeout: int = 1) -> Optional[str]:
+        result = self.send_commands({"command": command}, timeout)
+        return result["command"] if "command" in result else None
+
+    def send_commands(self, commands: dict[str, str], timeout: int = 1) -> dict[str, Optional[str]]:
+        try:
+            return self.rcon_mmap_client.send_commands(commands, timeout)
+        except RCONTimeout:
+            logger.warning(
+                "Anno 1800 Client has lost connection. Did you open an expedition, pause or quit the game?")
+            self.state = self.State.ERROR_SERVER_TIMEOUT
+        return {}
+
 
 async def a1800_game_watcher(ctx: A1800Context):
     next_sync = time.perf_counter() + 1
@@ -251,13 +277,7 @@ async def a1800_game_watcher(ctx: A1800Context):
 
             if ctx.state == ctx.State.CONNECTED and time.perf_counter() > next_sync:
                 next_sync = time.perf_counter() + 1
-                data = None
-                try:
-                    data = json.loads(ctx.rcon_mmap_client.send_command("/ap-sync") or "{}")
-                except RCONTimeout:
-                    logger.warning(
-                        "Anno 1800 Client has lost connection. Did you open an expedition, pause or quit the game?")
-                    ctx.state = ctx.State.ERROR_SERVER_TIMEOUT
+                data = json.loads(ctx.send_command("/ap-sync") or "{}")
                 if ctx.state != ctx.State.CONNECTED:
                     pass  # lost connection, wait for new attempt
                 elif not data or "slot_name" not in data or "seed_name" not in data or "mod_version" not in data:
@@ -286,11 +306,15 @@ async def a1800_game_watcher(ctx: A1800Context):
                     ctx.state = ctx.State.ERROR_AUTH_MISMATCH
                     ctx.mod_version = tuplize_version(data["mod_version"])
                 else:
+                    request_reset_progressives = data.get("request_reset_progressives")
                     locations_checked: set[int] = {int(location_id)
                                                    for location_id in data.get("locations_checked", [])}
                     hints_found: set[tuple[int, int]] = {(int(location_id), int(player))
                                                          for (location_id, player) in data.get("hints_found", [])}
                     victory = data.get("victory")
+
+                    if request_reset_progressives:
+                        ctx.resync = True
 
                     if not ctx.finished_game and victory:
                         await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
@@ -323,6 +347,11 @@ async def a1800_game_watcher(ctx: A1800Context):
 async def a1800_server_watcher(ctx: A1800Context):
     try:
         while not ctx.exit_event.is_set():
+            if ctx.state == ctx.State.CONNECTED and ctx.resync:
+                ctx.send_command("/ap-reset-progressives")
+                if ctx.state == ctx.State.CONNECTED:
+                    ctx.resync = False
+                    ctx.send_index = 0
             if ctx.state == ctx.State.CONNECTED:
                 while ctx.send_index < len(ctx.items_received):
                     command = "/ap-receive-item"
@@ -330,13 +359,11 @@ async def a1800_server_watcher(ctx: A1800Context):
                         transfer_item: NetworkItem = ctx.items_received[index]
                         item_id = transfer_item.item
                         command += f" {item_id}"
-                    try:
-                        ctx.rcon_mmap_client.send_command(command)
-                    except RCONTimeout:
-                        logger.warning(
-                            "Anno 1800 Client has lost connection. Did you open an expedition, pause or quit the game?")
-                        ctx.state = ctx.State.ERROR_SERVER_TIMEOUT
+
+                    ctx.send_command(command)
+                    if ctx.state != ctx.State.CONNECTED:
                         break
+
                     ctx.send_index += min(MAX_ITEMS_SENT, len(ctx.items_received) - ctx.send_index)
             await asyncio.sleep(0.1)
 

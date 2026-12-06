@@ -87,7 +87,7 @@
     </Item>
   </ModOp>
 
-  <!-- Shamelessly steal trader fixed from community bugfix mod, credits to Serp and everyone else involved -->
+  <!-- Shamelessly steal trader fixes from community bugfix mod, credits to Serp and everyone else involved -->
   <!-- Only apply if community bugfix is not loaded -->
   <Group Condition="!#Community_Patch">
     <!-- New Horizon changes the offer from traders, so do not fix the vanilla offering if that mod is loaded -->

@@ -218,7 +218,7 @@ will reconnect shortly after unpausing the game.
 
 #### Connecting to the Archipelago Server
 
-You can connect at any time to the Archipelago Server by entering the server's ip and port and clicking `Connect` or
+You can at any time connect to the Archipelago Server by entering the server's ip and port and clicking `Connect` or
 typing `/connect <ip>:<port>` in the client. If you haven't connected the client to Anno 1800 during this session yet,
 you will be asked for a slot name, otherwise it will automatically use the slot name for which the connected Anno 1800
 Archipelago mod was generated.
@@ -226,10 +226,9 @@ Archipelago mod was generated.
 #### Tracking your Game Progress
 
 In order to track your game progress, you need to
-[install the Universal Tracker](#installing-the-universal-tracker-optional). Then, place your config (.yaml) file in
-the `Players` folder of your Archipelago installation. This will automatically add a `Tracker Page` tab to the client
-the next time you start it. Once you connect to a Archipelago Server, a `Map Page` tab will also be added. In these
-tabs, you can then find live tracking information.
+[install the Universal Tracker](#installing-the-universal-tracker-optional). This will automatically add a
+`Tracker Page` tab to the client the next time you start it. Once you connect to an Archipelago Server, a `Map Page` tab
+will also be added. In these tabs, you can then find live tracking information.
 
 ## Hosting Your Own Anno 1800 Game
 

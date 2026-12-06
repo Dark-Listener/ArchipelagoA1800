@@ -22,11 +22,13 @@ The following features are being considered, but it's unclear whether they are r
 * Add option to turn off trade smoothening
 * Add option to require some goods for population unlocks with high amounts (2000+ tourists, 4000+ scholars, 2700/4000+ artistas, etc)
 * Remove need unlocks (or add them to the pool) - not sure if possible
-  * Removed for basic needs, kept for others
+  * Removed for basic and lifestyle needs, kept for others
 * Double-check road upgrades without unlock via upgrade button (confirmed) and model if needed (not right now)
 * Include ornaments in the item pool - maybe as filler?
   * Cosmetic DLC should probably be avoided due to issues with compatibility
-* Handle NPC shops and item pools
+* Handle NPC shops and item pools - not possible to my knowledge
+  * Option to turn remove NPC good offers?
+  * Added them to glitched logic
 * Improve spoiler logs
 * Create convenience groups for items
 * Require Elders to be fully supplied before unlocking Scholars? Otherwise most of Enbesa can be skipped - see 128474

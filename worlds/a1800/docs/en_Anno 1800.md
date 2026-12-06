@@ -64,7 +64,8 @@ you have the materials to build said institution.
 ## What about NPCs?
 
 Currently, NPCs are not supported and ignored. This means you can get steel beams or other goods before the randomizer
-expects you to.
+expects you to. If you turn on glitched logic, these are supported, but it might mean you need to get all your steel
+beams from that trader for the entire game.
 
 ## What about socketed items?
 
@@ -72,15 +73,6 @@ Currently, socketed items are not supported and ignored. This means you can use 
 goods before the randomizer expects you to.
 
 There are exeptions for some specific recipe unlocks where the vanilla requirements for the items are assumed.
-
-## The game shows (strange) unlock requirements. Why and what do they mean?
-
-Anno 1800 automatically shows the player how to unlock revealed but locked buildings. This is not preventable without
-breaking local (=serverless) play. There is an option called `Hint Mode` to send these revealed buildings as proper
-hints to Archipelago. Strange requirements, like empty strings, "continue your journey", or populations from disabled
-DLCs occur when the building unlock is not located locally or at a non-standard locations.
-
-Similarly, some location names in Archipelago may still include names from disabled DLCs.
 
 ## I'm running out of money! Help!
 

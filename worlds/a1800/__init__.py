@@ -162,7 +162,7 @@ class A1800World(World):
     def explain_rule(self, target_name: str, state: CollectionState) -> Optional[list[JSONMessagePart]]:
         """/explain now also accepts item names and will tell you where to get event items."""
 
-        from Utils import get_intended_text
+        from Utils import get_intended_text  # pyright: ignore[reportUnknownVariableType]
         item_names = {data.name for data in self.ITEMS.item_data_list}
         location_names = set(self.multiworld.regions.location_cache[self.player])
         region_names = set(self.multiworld.regions.region_cache[self.player])
@@ -208,11 +208,13 @@ class A1800World(World):
             messages = [JSONMessagePart(
                 {"type": "text", "text": "This event item can be found at the following locations:\n"})]
             if print_glitched:
-                messages += [{"type": "text", "text": "Normal:\n"}]
+                messages += [JSONMessagePart({"type": "text", "text": "Normal:\n"})]
             messages += location_messages
             if print_glitched:
-                messages += [{"type": "color", "color": "yellow", "text": "Glitched:\n"}] + glitched_location_messages
-            messages += [{"type": "text", "text": "Use /explain with any of those to find what you're missing."}]
+                messages += [JSONMessagePart({"type": "color", "color": "yellow",
+                                             "text": "Glitched:\n"})] + glitched_location_messages
+            messages += [JSONMessagePart({"type": "text",
+                                         "text": "Use /explain with any of those to find what you're missing."})]
             return messages
         else:
             return [{"type": "text", "text": "Someone will have to find this item in the Archipelago Multiworld."}]

@@ -107,7 +107,7 @@ class StartWithTradingPostOption(DefaultOnToggle):
 
 class EnabledNPCTradersOption(OptionList):
     """
-    List of all enabled NPC Traders. Only relevant so the 'Glitched NPC Trader Logic'-option knows which NPC traders
+    List of all enabled NPC Traders. Only relevant so the 'Glitched NPC Trader Logic' option knows which NPC traders
     are available. This should match your settings when starting your game.
 
     Note: Only traders which can be disabled must be selected here (see valid keys below).

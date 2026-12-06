@@ -115,12 +115,12 @@ class Items:
         itempool: list[Item] = []
 
         for data in self._item_data_list:
-            item = create_item(world, data)
-
             if data.is_event:
                 for location_name in data.event_locations:
+                    item = create_item(world, data)
                     world.multiworld.get_location(location_name, world.player).place_locked_item(item)
             else:
+                item = create_item(world, data)
                 itempool.append(item)
 
             if data.is_early:
